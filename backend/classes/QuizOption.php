@@ -51,4 +51,25 @@ class QuizOption
 
         return (int) round($wins * 100 / $duels);
     }
+
+    //ile opcji ma quiz
+    public function countForQuiz(int $quizId): int
+    {
+        $row = $this->db->fetchOne('SELECT COUNT(*) AS total FROM opcje WHERE quiz_id = ?', [$quizId]);
+
+        return $row['total'];
+    }
+
+    //losowe opcje do turnieju w losowej kolejnosci
+    public function findRandom(int $quizId, int $count): array
+    {
+        return $this->db->fetchAll(
+            'SELECT id, nazwa AS name, obrazek AS image
+             FROM opcje
+             WHERE quiz_id = ?
+             ORDER BY RAND()
+             LIMIT ' . $count,
+            [$quizId]
+        );
+    }
 }
