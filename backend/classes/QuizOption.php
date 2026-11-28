@@ -104,4 +104,12 @@ class QuizOption
             [$quizId]
         );
     }
+    //nowa opcja quizu, image to adres obrazka albo null
+    public function create(int $quizId, string $name, ?string $image): void
+    {
+        $this->db->execute(
+            'INSERT INTO opcje (quiz_id, nazwa, obrazek) VALUES (?, ?, ?)',
+            [$quizId, $name, $image]
+        );
+    }
 }

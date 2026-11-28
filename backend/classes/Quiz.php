@@ -184,4 +184,15 @@ class Quiz
     {
         $this->db->execute('UPDATE quizy SET rozegrania = rozegrania + 1 WHERE id = ?', [$quizId]);
     }
+
+    //nowy quiz, zwraca jego id
+    public function create(int $authorId, int $categoryId, string $title, ?string $description): int
+    {
+        $this->db->execute(
+            'INSERT INTO quizy (autor_id, kategoria_id, tytul, opis) VALUES (?, ?, ?, ?)',
+            [$authorId, $categoryId, $title, $description]
+        );
+
+        return $this->db->lastInsertId();
+    }
 }
