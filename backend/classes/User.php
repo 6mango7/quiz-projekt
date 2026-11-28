@@ -108,4 +108,21 @@ class User
             [$email, $description, $userId]
         );
     }
+
+        //czy haslo pasuje do konta
+    public function checkPassword(int $userId, string $password): bool
+    {
+        $row = $this->db->fetchOne('SELECT haslo FROM uzytkownicy WHERE id = ?', [$userId]);
+
+        return $row !== null && password_verify($password, $row['haslo']);
+    }
+
+    //nowe haslo - zapisujemy tylko hash
+    public function changePassword(int $userId, string $newPassword): void
+    {
+        $this->db->execute(
+            'UPDATE uzytkownicy SET haslo = ? WHERE id = ?',
+            [password_hash($newPassword, PASSWORD_DEFAULT), $userId]
+        );
+    }
 }
