@@ -40,9 +40,13 @@ class User
         return $this->db->fetchOne('SELECT id FROM uzytkownicy WHERE login = ?', [$login]) !== null;
     }
 
-    public function emailExists(string $email): bool
+    //czy email jest zajety - exceptUserId pomija wlasne konto przy zmianie ustawien
+    public function emailExists(string $email, int $exceptUserId = 0): bool
     {
-        return $this->db->fetchOne('SELECT id FROM uzytkownicy WHERE email = ?', [$email]) !== null;
+        return $this->db->fetchOne(
+            'SELECT id FROM uzytkownicy WHERE email = ? AND id <> ?',
+            [$email, $exceptUserId]
+        ) !== null;
     }
 
     //zaklada konto i zwraca id nowego uzytkownika
@@ -85,5 +89,23 @@ class User
             'averageReceived' => $row['average_received'] === null ? null : round((float) $row['average_received'], 2),
             'ratingsGiven'    => $row['ratings_given'],
         ];
+    }
+
+        //email i opis do ustawien konta
+    public function findSettings(int $userId): ?array
+    {
+        return $this->db->fetchOne(
+            'SELECT email, opis AS description FROM uzytkownicy WHERE id = ?',
+            [$userId]
+        );
+    }
+
+    //zapis emaila i opisu
+    public function updateSettings(int $userId, string $email, ?string $description): void
+    {
+        $this->db->execute(
+            'UPDATE uzytkownicy SET email = ?, opis = ? WHERE id = ?',
+            [$email, $description, $userId]
+        );
     }
 }
