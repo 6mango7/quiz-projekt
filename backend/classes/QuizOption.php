@@ -95,4 +95,37 @@ class QuizOption
     {
         $this->db->execute('UPDATE opcje SET mistrzostwa = mistrzostwa + 1 WHERE id = ?', [$optionId]);
     }
+
+    //opcje w kolejnosci dodania - do edytora
+    public function findForEditor(int $quizId): array
+    {
+        return $this->db->fetchAll(
+            'SELECT id, nazwa AS name, obrazek AS image FROM opcje WHERE quiz_id = ? ORDER BY id',
+            [$quizId]
+        );
+    }
+    //nowa opcja quizu, image to adres obrazka albo null
+    public function create(int $quizId, string $name, ?string $image): void
+    {
+        $this->db->execute(
+            'INSERT INTO opcje (quiz_id, nazwa, obrazek) VALUES (?, ?, ?)',
+            [$quizId, $name, $image]
+        );
+    }
+
+
+        //zmiana nazwy i obrazka opcji
+    public function update(int $optionId, string $name, ?string $image): void
+    {
+        $this->db->execute(
+            'UPDATE opcje SET nazwa = ?, obrazek = ? WHERE id = ?',
+            [$name, $image, $optionId]
+        );
+    }
+
+    //usuniecie opcji
+    public function delete(int $optionId): void
+    {
+        $this->db->execute('DELETE FROM opcje WHERE id = ?', [$optionId]);
+    }
 }

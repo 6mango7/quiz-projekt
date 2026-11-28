@@ -184,4 +184,28 @@ class Quiz
     {
         $this->db->execute('UPDATE quizy SET rozegrania = rozegrania + 1 WHERE id = ?', [$quizId]);
     }
+
+    //nowy quiz, zwraca jego id
+    public function create(int $authorId, int $categoryId, string $title, ?string $description): int
+    {
+        $this->db->execute(
+            'INSERT INTO quizy (autor_id, kategoria_id, tytul, opis) VALUES (?, ?, ?, ?)',
+            [$authorId, $categoryId, $title, $description]
+        );
+
+        return $this->db->lastInsertId();
+    }
+    //zmiana danych quizu
+    public function update(int $quizId, int $categoryId, string $title, ?string $description): void
+    {
+        $this->db->execute(
+            'UPDATE quizy SET kategoria_id = ?, tytul = ?, opis = ? WHERE id = ?',
+            [$categoryId, $title, $description, $quizId]
+        );
+    }
+    //usuwa quiz - opcje i oceny usuwa baza sama (ON DELETE CASCADE)
+    public function delete(int $quizId): void
+    {
+        $this->db->execute('DELETE FROM quizy WHERE id = ?', [$quizId]);
+    }
 }
