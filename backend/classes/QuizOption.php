@@ -95,4 +95,13 @@ class QuizOption
     {
         $this->db->execute('UPDATE opcje SET mistrzostwa = mistrzostwa + 1 WHERE id = ?', [$optionId]);
     }
+
+    //opcje w kolejnosci dodania - do edytora
+    public function findForEditor(int $quizId): array
+    {
+        return $this->db->fetchAll(
+            'SELECT id, nazwa AS name, obrazek AS image FROM opcje WHERE quiz_id = ? ORDER BY id',
+            [$quizId]
+        );
+    }
 }
