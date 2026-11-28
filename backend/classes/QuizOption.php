@@ -51,4 +51,48 @@ class QuizOption
 
         return (int) round($wins * 100 / $duels);
     }
+
+    //ile opcji ma quiz
+    public function countForQuiz(int $quizId): int
+    {
+        $row = $this->db->fetchOne('SELECT COUNT(*) AS total FROM opcje WHERE quiz_id = ?', [$quizId]);
+
+        return $row['total'];
+    }
+
+    //losowe opcje do turnieju w losowej kolejnosci
+    public function findRandom(int $quizId, int $count): array
+    {
+        return $this->db->fetchAll(
+            'SELECT id, nazwa AS name, obrazek AS image
+             FROM opcje
+             WHERE quiz_id = ?
+             ORDER BY RAND()
+             LIMIT ' . $count,
+            [$quizId]
+        );
+    }
+
+        //id wszystkich opcji quizu - do sprawdzania wyniku turnieju
+    public function findIds(int $quizId): array
+    {
+        $rows = $this->db->fetchAll('SELECT id FROM opcje WHERE quiz_id = ?', [$quizId]);
+
+        return array_column($rows, 'id');
+    }
+
+    //dopisuje opcji rozegrane i wygrane pojedynki
+    public function addDuels(int $optionId, int $duels, int $wins): void
+    {
+        $this->db->execute(
+            'UPDATE opcje SET pojedynki = pojedynki + ?, wygrane = wygrane + ? WHERE id = ?',
+            [$duels, $wins, $optionId]
+        );
+    }
+
+    //opcja wygrala caly turniej
+    public function addTitle(int $optionId): void
+    {
+        $this->db->execute('UPDATE opcje SET mistrzostwa = mistrzostwa + 1 WHERE id = ?', [$optionId]);
+    }
 }

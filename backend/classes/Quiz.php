@@ -178,4 +178,10 @@ class Quiz
 
         return round((float) $average, 1);
     }
+
+    //ktos rozegral quiz do konca
+    public function addPlay(int $quizId): void
+    {
+        $this->db->execute('UPDATE quizy SET rozegrania = rozegrania + 1 WHERE id = ?', [$quizId]);
+    }
 }

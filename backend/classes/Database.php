@@ -37,4 +37,22 @@ class Database
     {
         return $this->connection->insert_id;
     }
+
+    //transakcja: kilka zapytan ktore musza sie udac wszystkie albo zadne
+    public function beginTransaction(): void
+    {
+        $this->connection->begin_transaction();
+    }
+
+    //zatwierdza wszystkie zmiany z transakcji
+    public function commit(): void
+    {
+        $this->connection->commit();
+    }
+
+    //cofa wszystkie zmiany od beginTransaction
+    public function rollback(): void
+    {
+        $this->connection->rollback();
+    }
 }
