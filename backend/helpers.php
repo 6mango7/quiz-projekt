@@ -51,3 +51,9 @@ function getRequestData(): array
     //formularz - php sam wrzuca dane do $_POST
     return $_POST;
 }
+
+//poprawny adres e-mail, ktory zmiesci sie w bazie (najwyzej 100 znakow)
+function isValidEmail(string $email): bool
+{
+    return strlen($email) <= 100 && filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+}
