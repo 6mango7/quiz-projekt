@@ -52,7 +52,7 @@ class Quiz
     //ile quizow pasuje do filtrow (wszystkich, bez podzialu na porcje)
     public function countAll(int $categoryId, string $search, int $authorId = 0): int
     {
-        [$whereSql, $params] = $this->buildWhere($categoryId, $search);
+        [$whereSql, $params] = $this->buildWhere($categoryId, $search, $authorId);
 
         $row = $this->db->fetchOne('SELECT COUNT(*) AS total FROM quizy q ' . $whereSql, $params);
 
