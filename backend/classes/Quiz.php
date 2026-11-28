@@ -195,4 +195,12 @@ class Quiz
 
         return $this->db->lastInsertId();
     }
+    //zmiana danych quizu
+    public function update(int $quizId, int $categoryId, string $title, ?string $description): void
+    {
+        $this->db->execute(
+            'UPDATE quizy SET kategoria_id = ?, tytul = ?, opis = ? WHERE id = ?',
+            [$categoryId, $title, $description, $quizId]
+        );
+    }
 }

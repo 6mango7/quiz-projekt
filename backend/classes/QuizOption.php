@@ -112,4 +112,20 @@ class QuizOption
             [$quizId, $name, $image]
         );
     }
+
+
+        //zmiana nazwy i obrazka opcji
+    public function update(int $optionId, string $name, ?string $image): void
+    {
+        $this->db->execute(
+            'UPDATE opcje SET nazwa = ?, obrazek = ? WHERE id = ?',
+            [$name, $image, $optionId]
+        );
+    }
+
+    //usuniecie opcji
+    public function delete(int $optionId): void
+    {
+        $this->db->execute('DELETE FROM opcje WHERE id = ?', [$optionId]);
+    }
 }
