@@ -203,4 +203,9 @@ class Quiz
             [$categoryId, $title, $description, $quizId]
         );
     }
+    //usuwa quiz - opcje i oceny usuwa baza sama (ON DELETE CASCADE)
+    public function delete(int $quizId): void
+    {
+        $this->db->execute('DELETE FROM quizy WHERE id = ?', [$quizId]);
+    }
 }
