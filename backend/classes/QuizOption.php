@@ -128,4 +128,18 @@ class QuizOption
     {
         $this->db->execute('DELETE FROM opcje WHERE id = ?', [$optionId]);
     }
+
+    //obrazki opcji ze wszystkich quizow autora - do sprzatania po usunieciu konta
+    public function findImagesByAuthor(int $userId): array
+    {
+        $rows = $this->db->fetchAll(
+            'SELECT o.obrazek AS image
+             FROM opcje o
+             JOIN quizy q ON q.id = o.quiz_id
+             WHERE q.autor_id = ? AND o.obrazek IS NOT NULL',
+            [$userId]
+        );
+
+        return array_column($rows, 'image');
+    }
 }

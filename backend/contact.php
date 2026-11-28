@@ -22,7 +22,7 @@ if ($name === '') {
 //email
 if ($email === '') {
     $errors[] = 'Podaj e-mail';
-} elseif (strlen($email) > 100 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+} elseif (!isValidEmail($email)) {
     $errors[] = 'Podaj poprawny adres e-mail';
 }
 
