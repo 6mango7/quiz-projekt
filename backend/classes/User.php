@@ -125,4 +125,10 @@ class User
             [password_hash($newPassword, PASSWORD_DEFAULT), $userId]
         );
     }
+
+    //usuwa konto - quizy, opcje i oceny usuwa baza sama (ON DELETE CASCADE)
+    public function delete(int $userId): void
+    {
+        $this->db->execute('DELETE FROM uzytkownicy WHERE id = ?', [$userId]);
+    }
 }
