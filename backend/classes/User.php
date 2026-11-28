@@ -55,4 +55,35 @@ class User
 
         return $this->db->lastInsertId();
     }
+
+        //publiczny profil po loginie - bez emaila i hasla
+    public function findByLogin(string $login): ?array
+    {
+        return $this->db->fetchOne(
+            'SELECT id, login, opis AS description, data_rejestracji AS registeredAt
+             FROM uzytkownicy
+             WHERE login = ?',
+            [$login]
+        );
+    }
+
+    //statystyki do profilu: quizy, gry w tych quizach, srednia otrzymanych ocen, wystawione oceny
+    public function findStats(int $userId): array
+    {
+        $row = $this->db->fetchOne(
+            'SELECT
+                (SELECT COUNT(*) FROM quizy WHERE autor_id = ?) AS quizzes,
+                (SELECT SUM(rozegrania) FROM quizy WHERE autor_id = ?) AS plays,
+                (SELECT AVG(o.ocena) FROM oceny o JOIN quizy q ON q.id = o.quiz_id WHERE q.autor_id = ?) AS average_received,
+                (SELECT COUNT(*) FROM oceny WHERE uzytkownik_id = ?) AS ratings_given',
+            [$userId, $userId, $userId, $userId]
+        );
+
+        return [
+            'quizzes'         => $row['quizzes'],
+            'plays'           => (int) $row['plays'],
+            'averageReceived' => $row['average_received'] === null ? null : round((float) $row['average_received'], 2),
+            'ratingsGiven'    => $row['ratings_given'],
+        ];
+    }
 }

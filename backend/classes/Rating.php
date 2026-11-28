@@ -73,4 +73,31 @@ class Rating
 
         return $deleted > 0;
     }
+
+    //ostatnie oceny wystawione przez uzytkownika - do profilu
+    public function findByUser(int $userId, int $limit): array
+    {
+        $rows = $this->db->fetchAll(
+            'SELECT q.id AS quiz_id, q.tytul AS quiz_title,
+                    o.ocena AS rating, o.komentarz AS comment, o.data_dodania AS created_at
+             FROM oceny o
+             JOIN quizy q ON q.id = o.quiz_id
+             WHERE o.uzytkownik_id = ?
+             ORDER BY o.data_dodania DESC, o.id DESC
+             LIMIT ' . $limit,
+            [$userId]
+        );
+
+        $ratings = [];
+        foreach ($rows as $row) {
+            $ratings[] = [
+                'quiz'      => ['id' => $row['quiz_id'], 'title' => $row['quiz_title']],
+                'rating'    => $row['rating'],
+                'comment'   => $row['comment'],
+                'createdAt' => $row['created_at'],
+            ];
+        }
+
+        return $ratings;
+    }
 }

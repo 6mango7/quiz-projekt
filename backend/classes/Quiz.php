@@ -12,7 +12,7 @@ class Quiz
 
     //lista quizow do kart, categoryId 0 = wszystkie kategorie
     //sort: popular, new albo best, limit i offset - ktora porcja
-    public function findAll(int $categoryId, string $search, string $sort, int $limit, int $offset): array
+    public function findAll(int $categoryId, string $search, string $sort, int $limit, int $offset, int $authorId = 0): array
     {
         //sortowanie - wybieramy jeden z naszych gotowych kawalkow sql
         $orderSql = match ($sort) {
@@ -21,7 +21,7 @@ class Quiz
             default => 'q.rozegrania DESC, q.id DESC',
         };
 
-        [$whereSql, $params] = $this->buildWhere($categoryId, $search);
+        [$whereSql, $params] = $this->buildWhere($categoryId, $search, $authorId);
 
         $rows = $this->db->fetchAll(
             'SELECT q.id, q.tytul AS title, q.rozegrania AS plays,
@@ -50,7 +50,7 @@ class Quiz
     }
 
     //ile quizow pasuje do filtrow (wszystkich, bez podzialu na porcje)
-    public function countAll(int $categoryId, string $search): int
+    public function countAll(int $categoryId, string $search, int $authorId = 0): int
     {
         [$whereSql, $params] = $this->buildWhere($categoryId, $search);
 
@@ -96,7 +96,7 @@ class Quiz
     }
 
     //warunki WHERE dla filtrow - wspolne dla listy i liczenia
-    private function buildWhere(int $categoryId, string $search): array
+    private function buildWhere(int $categoryId, string $search, int $authorId): array
     {
         $where = [];
         $params = [];
@@ -109,6 +109,11 @@ class Quiz
         if ($search !== '') {
             $where[] = 'q.tytul LIKE ?';
             $params[] = '%' . $search . '%';
+        }
+
+        if ($authorId > 0) {
+            $where[] = 'q.autor_id = ?';
+            $params[] = $authorId;
         }
 
         $whereSql = '';
