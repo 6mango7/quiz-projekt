@@ -34,6 +34,9 @@ function drawCategories(categories){
     }
 
     select.value = paramOrDefault("category", "0");
+    if(select.selectedIndex === -1){
+        select.value = "0";
+    }
 }
 
 // dopisuje karty quizów na koniec listy, wywołuje ją loadQuizzes()

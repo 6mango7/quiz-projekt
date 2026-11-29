@@ -6,7 +6,7 @@
         <section>
             <div class="section-top">
                 <h1>wszystkie quizy</h1>
-                <span class="badge" id="counter"></span>
+                <span class="badge" id="counter" tabindex="-1" role="status"></span>
             </div>
             <form id="filters" method="get" action="quizzes.php">
                 <label id="search-box">
@@ -29,6 +29,7 @@
                 </label>
                 <button class="button yellow" type="submit">szukaj</button>
             </form>
+            <p id="categories-error" role="status"></p>
             <!-- karty quizów wstawia JavaScript -->
             <ul class="quiz-list" id="quiz-list">
                 <li class="loading">ładuję quizy...</li>
@@ -36,14 +37,15 @@
             <p class="empty" id="empty">
                 Nic nie znaleziono. Spróbuj innego słowa albo <a href="editor.php">stwórz własny quiz</a>.
             </p>
+            <p id="quiz-list-error" role="status"></p>
             <div id="load-more">
-                <button class="button" type="button" onclick="loadQuizzes()">pokaż więcej</button>
+                <button class="button" type="button">pokaż więcej</button>
             </div>
         </section>
 <?php include 'includes/footer.php'; ?>
     <!-- najpierw wygląd, potem komunikacja z bazą -->
     <script src="js/common.js"></script>
     <script src="js/quizzes.js"></script>
-    <script src="js/quizzes-api.js"></script>
+    <script src="js/quizzes-api.js" defer></script>
 </body>
 </html>
