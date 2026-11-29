@@ -11,6 +11,7 @@ Thumbs.db
 
 # Lokalne instrukcje i konfiguracja
 /AGENTS.md
+/API-quizownia-opis.md
 /.env
 /.env.*
 !/.env.example

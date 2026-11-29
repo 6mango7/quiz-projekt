@@ -20,12 +20,14 @@
     <link rel="stylesheet" href="css/responsive.css">
     <link rel="icon" href="img/icon.svg">
     <script src="js/theme.js"></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/header-api.js" defer></script>
     <title><?php echo $title; ?> - quizownia</title>
 </head>
 <body>
     <header class="card">
         <a id="logo" href="index.php"><img src="img/icon.svg" alt="logo"> quizownia</a>
-        <nav id="menu">
+        <nav id="menu" aria-label="Menu główne">
             <!-- menu, link do otwartej strony jest podświetlony -->
             <?php
                 $menu = [
@@ -48,6 +50,10 @@
             ?>
         </nav>
         <button class="button" type="button" id="theme-button" onclick="toggleTheme()">motyw</button>
-        <a class="button yellow" id="login-button" href="login.php">zaloguj się</a>
+        <div class="site-header__account">
+            <a class="button yellow" id="login-button" href="login.php">zaloguj się</a>
+            <button class="button" type="button" id="logout-button" hidden>wyloguj się</button>
+        </div>
+        <p class="site-header__message" id="account-message" role="status"></p>
     </header>
     <main>
