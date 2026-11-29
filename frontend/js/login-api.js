@@ -1,22 +1,38 @@
-// Logowanie i rejestracja - KOMUNIKACJA Z BAZĄ (wysyłanie danych do API).
-// Wygląd jest w pliku login.js - stamtąd wywołujemy funkcje do rysowania.
-// Adresy API i nazwy pól ustalić z backendem.
+const loginForm = document.getElementById("login-form");
+const registerForm = document.getElementById("register-form");
+let submittingAccount = false;
 
-// start strony: pyta API, czy ktoś jest już zalogowany,
-// jeśli tak, przekazuje jego login do showLoggedIn(login)
-function checkAccount(){
+async function checkAccount(){
+    const result = await account;
+    if(result.ok && result.data){
+        showLoggedIn(result.data.login);
+    }
 }
 
-// wysyła login i hasło do API, błędy przekazuje do showErrors('login-errors', errors),
-// po udanym logowaniu przechodzi na stronę główną
-// wywołuje ją przycisk "zaloguj"
-function login(){
+async function submitAccount(event, action){
+    event.preventDefault();
+    if(submittingAccount){
+        return;
+    }
+    submittingAccount = true;
+
+    const data = Object.fromEntries(new FormData(event.currentTarget));
+    const buttons = document.querySelectorAll("#forms button[type=submit]");
+    buttons.forEach(button => { button.disabled = true; });
+    showErrors(action + "-errors", []);
+
+    await account;
+    const result = await api(action + ".php", data);
+    if(result.ok){
+        location.href = "index.php";
+        return;
+    }
+    submittingAccount = false;
+    buttons.forEach(button => { button.disabled = false; });
+    showErrors(action + "-errors", result.data.errors);
+    document.getElementById(action + "-errors").focus();
 }
 
-// wysyła login, e-mail i dwa razy hasło do API, błędy przekazuje do showErrors('register-errors', errors),
-// po założeniu konta przechodzi na stronę główną
-// wywołuje ją przycisk "załóż konto"
-function register(){
-}
-
+loginForm.addEventListener("submit", event => submitAccount(event, "login"));
+registerForm.addEventListener("submit", event => submitAccount(event, "register"));
 checkAccount();

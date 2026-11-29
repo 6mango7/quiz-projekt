@@ -145,6 +145,11 @@
     margin: 0 6px;
 }
 
+.account__heading{
+    font-size: 16px;
+    line-height: inherit;
+}
+
 /* używa: login.php */
 #forms{
     display: grid;
