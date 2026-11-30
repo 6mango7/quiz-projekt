@@ -11,8 +11,8 @@ Uruchomienie: `docker compose up -d --build`
 
 ## Testy
 
-- Test integracyjny sprawdza, czy API ma połączenie z bazą i zwraca liczbę quizów większą niż 1.
-- Trzy testy E2E sprawdzają przejście do katalogu i wysłanie filtrów, zachowanie motywu po nawigacji i odświeżeniu oraz powrót ze strony 404.
+- Jeden test integracyjny sprawdza, czy API zwraca odpowiedź JSON z informacją o połączeniu z bazą i liczbą quizów większą niż 1.
+- Cztery testy E2E sprawdzają przejście do katalogu i wysłanie filtrów, obsługę menu mobilnego klawiaturą, zachowanie motywu po nawigacji i odświeżeniu oraz powrót ze strony 404.
 
 GitHub Actions wybiera testy na podstawie plików zmienionych w pull requeście.
 

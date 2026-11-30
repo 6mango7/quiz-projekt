@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
+// Sprawdza układ nagłówka, obsługę menu klawiaturą i przejście na zwykłą nawigację przy 768 px.
 test('menu mobilne otwiera się z klawiatury poniżej 768 px', async ({ page }) => {
     await page.setViewportSize({ width: 767, height: 844 });
     await page.goto('/');
@@ -31,6 +32,7 @@ test('menu mobilne otwiera się z klawiatury poniżej 768 px', async ({ page }) 
     await expect(nav).toBeVisible();
 });
 
+// Sprawdza, czy jasny i ciemny motyw można zmienić klawiaturą i czy wybór zostaje po odświeżeniu strony.
 test('motyw przełączony klawiaturą pozostaje aktywny po nawigacji i odświeżeniu', async ({ page }) => {
     await page.goto('/');
     const tloStrony = page.locator('body');
@@ -55,6 +57,7 @@ test('motyw przełączony klawiaturą pozostaje aktywny po nawigacji i odśwież
     await expect(tloStrony).toHaveCSS('background-color', jasneTlo);
 });
 
+// Sprawdza kod 404 dla nieznanego adresu i powrót na stronę główną klawiszem Enter.
 test('strona 404 pozwala wrócić na stronę główną klawiaturą', async ({ page }) => {
     const response = await page.goto('/nieistniejaca/sciezka');
     expect(response?.status()).toBe(404);
