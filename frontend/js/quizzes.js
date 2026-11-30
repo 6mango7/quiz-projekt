@@ -34,7 +34,10 @@ function drawCategories(categories){
     }
 
     select.value = paramOrDefault("category", "0");
-    if(select.selectedIndex === -1){
+
+    // gdy w adresie jest kategoria, której nie ma na liście (np. ?category=999),
+    // nic nie byłoby zaznaczone - wtedy wybieramy "wszystkie kategorie"
+    if(select.selectedIndex == -1){
         select.value = "0";
     }
 }

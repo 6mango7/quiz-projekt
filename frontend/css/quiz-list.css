@@ -139,6 +139,8 @@
     text-align: center;
 }
 
+/* kursor "czekaj", gdy kolejne quizy się wczytują (atrybut ustawia quizzes-api.js) */
+/* używa: quizzes.php */
 #load-more button[aria-disabled="true"]{
     cursor: wait;
 }
