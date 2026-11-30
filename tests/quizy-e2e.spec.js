@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
+// Sprawdza układ filtrów na telefonie oraz zapis frazy i sortowania w adresie po wysłaniu formularza.
 test('gracz na telefonie otwiera katalog quizów i wysyła formularz filtrów', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');

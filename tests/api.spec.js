@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
+// Sprawdza, czy /api/ zwraca JSON z informacją o połączeniu z bazą i liczbą quizów większą niż 1.
 test('API przez frontend widzi bazę z przykładowymi quizami', async ({ request }) => {
     const response = await request.get('/api/');
     expect(response.status()).toBe(200);
