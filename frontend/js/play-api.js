@@ -1,19 +1,42 @@
-// Gra - KOMUNIKACJA Z BAZĄ (pobranie opcji, zapis wyniku).
-// Wygląd i przebieg turnieju są w pliku play.js - stamtąd wywołujemy funkcje do rysowania.
-// Adresy API i nazwy pól ustalić z backendem.
+const gameParams = new URLSearchParams(location.search);
+let resultSubmitted = false;
 
-// start strony: z adresu play.php?id=...&size=... bierze id quizu i liczbę opcji (domyślnie 16),
-// pobiera z API wylosowane opcje w losowej kolejności,
-// wpisuje je do tablicy round, ustawia totalDuels i startTime,
-// a potem wywołuje showGame(quiz, size) i showPair()
-// gdy quizu nie ma albo ma za mało opcji: showPageError("404", tekst błędu z API, "quizzes.php", "wróć do quizów")
-function startGame(){
+async function startGame(){
+    const params = new URLSearchParams({
+        id: gameParams.get("id") ?? "",
+        size: gameParams.get("size") ?? "16"
+    });
+    const result = await api("game.php?" + params);
+    if(!result.ok){
+        if(result.status === 404 || result.status === 422){
+            showPageError(String(result.status), result.data.errors.join(" "), "quizzes.php", "wróć do quizów");
+        }
+        else{
+            document.getElementById("game-error").textContent = result.data.errors.join(" ");
+        }
+        return;
+    }
+
+    const { quiz, size, options } = result.data;
+    round = options;
+    totalDuels = round.length - 1;
+    startTime = Date.now();
+    showGame(quiz, size);
+    showPair();
+    document.getElementById("game").hidden = false;
 }
 
-// po finale wysyła do API listę pojedynków (kto z kim wygrał),
-// a odpowiedź przekazuje do showResult(result)
-// wywołuje ją finish() z play.js
-function saveResult(champion){
+async function saveResult(){
+    if(resultSubmitted){
+        return;
+    }
+    resultSubmitted = true;
+
+    const result = await api("finish-quiz.php", {
+        quiz_id: Number(gameParams.get("id")),
+        duels: duels.map(({ winner, loser }) => ({ winner: winner.id, loser: loser.id }))
+    });
+    showResult(result.data);
 }
 
 startGame();

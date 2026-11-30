@@ -88,3 +88,14 @@
         transform: translateY(0px);
     }
 }
+
+@media (width < 1024px){
+    #hero{
+        grid-template-columns: 1fr;
+        padding-right: 100px;
+    }
+
+    #hero-board{
+        display: none;
+    }
+}

@@ -3,11 +3,12 @@
     $page = 'play.php';
     include 'includes/header.php';
 ?>
-        <section id="game">
+        <p id="game-error" role="alert"></p>
+        <section id="game" hidden>
             <div id="game-top">
                 <span class="sticker" id="round">start</span>
                 <span class="bold" id="duel-number"></span>
-                <a class="muted" id="game-title" href="quizzes.php">ładuję opcje...</a>
+                <a class="muted" id="game-title" href="quizzes.php">quizy</a>
                 <span class="badge" id="counter"></span>
             </div>
             <!-- pasek postępu, szerokość ustawia JavaScript -->
@@ -35,7 +36,7 @@
                     <span id="champion-name"></span>
                 </div>
                 <div id="result-right">
-                    <h1>podsumowanie</h1>
+                    <h1 id="result-heading" tabindex="-1">podsumowanie</h1>
                     <div id="stats">
                         <div class="stat">
                             <span class="stat-label">czas gry</span>
@@ -50,7 +51,7 @@
                             <span class="stat-value" id="per-choice">-</span>
                         </div>
                     </div>
-                    <p class="loading" id="summary">zapisuję wynik...</p>
+                    <p id="summary" role="status"></p>
                     <h3>droga do zwycięstwa</h3>
                     <!-- pokonani przeciwnicy mistrza, wstawia je JavaScript -->
                     <ol id="path"></ol>
@@ -65,6 +66,6 @@
     <!-- najpierw wygląd i przebieg gry, potem komunikacja z bazą -->
     <script src="js/common.js"></script>
     <script src="js/play.js"></script>
-    <script src="js/play-api.js"></script>
+    <script src="js/play-api.js" defer></script>
 </body>
 </html>
