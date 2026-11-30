@@ -1,17 +1,21 @@
-/* tablet i telefon */
-@media (max-width: 860px){
-    /* używa: wszystkie strony */
-    body{
-        gap: 26px;
-        padding: 14px 16px;
-    }
-
+/* mniejszy laptop i okno na pół ekranu: menu nie mieści się obok logo i przycisków */
+@media (max-width: 1100px){
+    /* menu przechodzi do drugiego wiersza nagłówka, na całą szerokość */
     /* używa: wszystkie strony */
     header{
         grid-template-columns: 1fr auto auto;
         grid-template-areas:
             "logo theme login"
             "menu menu menu";
+    }
+}
+
+/* tablet i telefon */
+@media (max-width: 860px){
+    /* używa: wszystkie strony */
+    body{
+        gap: 26px;
+        padding: 14px 16px;
     }
 
     /* używa: wszystkie strony */
@@ -203,6 +207,22 @@
     /* używa: play.php */
     #result{
         grid-template-columns: 1fr;
+    }
+}
+
+/* wąski ekran: linki menu nie mieszczą się w jednym wierszu */
+@media (max-width: 600px){
+    /* linki układają się w kilku wierszach zamiast przewijać się w bok */
+    /* używa: wszystkie strony */
+    #menu{
+        grid-auto-flow: row;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        overflow-x: visible;
+    }
+
+    /* używa: wszystkie strony */
+    #menu a{
+        text-align: center;
     }
 }
 
