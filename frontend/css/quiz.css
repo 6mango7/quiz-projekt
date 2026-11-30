@@ -1,4 +1,25 @@
 /* strona quizu */
+#quiz-content:not([hidden]){
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: inherit;
+    min-width: 0;
+}
+
+#quiz-error:empty, #ratings-error:empty, #rating-status:empty{
+    display: none;
+}
+
+#quiz-stats .stat-label, #comments .rating-top{
+    font-size: 16px;
+}
+
+#comments .rating-top{
+    display: flex;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+}
+
 /* używa: quiz.php */
 #quiz-columns{
     display: grid;
@@ -90,7 +111,7 @@
 #ranking th{
     padding: 6px 8px;
     color: #625a4e;
-    font-size: 12px;
+    font-size: 16px;
     text-align: left;
     text-transform: uppercase;
 }

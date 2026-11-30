@@ -130,14 +130,14 @@ function nextPair(){
 }
 
 // chowa planszę i pokazuje podsumowanie: mistrza, czas gry, liczbę pojedynków,
-// średni czas na wybór i drogę do zwycięstwa, potem wywołuje saveResult(champion)
+// średni czas na wybór i drogę do zwycięstwa, potem wywołuje saveResult()
 function finish(winner){
     gameOver = true;
     champion = winner;
 
     document.getElementById("game").style.display = "none";
     document.getElementById("game-summary").style.display = "block";
-    window.scrollTo(0, 0);
+    document.getElementById("result-heading").focus();
 
     // czas gry w sekundach, pokazany jako minuty:sekundy, np. 1:05
     let seconds = Math.round((Date.now() - startTime) / 1000);
@@ -166,7 +166,7 @@ function finish(winner){
         }
     }
 
-    saveResult(champion);
+    saveResult();
 }
 
 // wpisuje zdanie z wynikiem zapisanym w bazie, np.
@@ -176,7 +176,6 @@ function finish(winner){
 // albo { errors: ["..."] }, gdy zapis się nie udał
 function showResult(result){
     let summary = document.getElementById("summary");
-    summary.className = "";
     summary.innerHTML = "";
 
     if(result.errors != null){

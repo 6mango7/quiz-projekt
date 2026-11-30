@@ -122,7 +122,7 @@
 
     /* używa: quiz.php */
     #quiz-columns, #ratings-columns{
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     /* używa: quiz.php */
@@ -237,6 +237,19 @@
     /* używa: quiz.php */
     #quiz-board h1{
         font-size: 32px;
+    }
+
+    #ranking th, #ranking td{
+        padding-inline: 3px;
+    }
+
+    .tile .image{
+        width: 72px;
+        height: 72px;
+    }
+
+    .tile .letters{
+        line-height: 68px;
     }
 
     /* na wąskim telefonie mniejsze kółko "czy?" na planszy gry */

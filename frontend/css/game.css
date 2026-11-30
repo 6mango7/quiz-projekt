@@ -1,8 +1,16 @@
 /* gra */
 /* używa: play.php */
-#game{
+#game:not([hidden]){
     display: grid;
     gap: 18px;
+}
+
+#game-error:empty, #summary:empty{
+    display: none;
+}
+
+#game-summary .stat-label{
+    font-size: 16px;
 }
 
 /* używa: play.php */

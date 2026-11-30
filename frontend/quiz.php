@@ -3,11 +3,13 @@
     $page = 'quiz.php';
     include 'includes/header.php';
 ?>
+        <p id="quiz-error" role="alert"></p>
+        <div id="quiz-content" hidden>
         <section>
             <div id="quiz-columns">
                 <div class="card" id="quiz-board">
                     <span class="sticker" id="quiz-category">quiz</span>
-                    <h1 id="quiz-title">ładuję quiz...</h1>
+                    <h1 id="quiz-title">quiz</h1>
                     <p id="quiz-description"></p>
                     <p class="muted" id="quiz-author"></p>
                     <!-- wybór rozmiaru turnieju, pokazuje go JavaScript -->
@@ -45,11 +47,11 @@
                 <h2>ranking</h2>
                 <span class="muted">kto najczęściej wygrywa cały turniej</span>
             </div>
-            <table id="ranking">
+            <table id="ranking" aria-label="ranking opcji">
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th></th>
+                        <th scope="col" aria-label="obrazek opcji"></th>
                         <th>opcja</th>
                         <th class="win-rate">wygrane pojedynki</th>
                         <th>turnieje</th>
@@ -64,6 +66,7 @@
         </section>
         <section class="card" id="ratings">
             <h2>oceny i komentarze</h2>
+            <p id="ratings-error" role="alert"></p>
             <div id="ratings-columns">
                 <div>
                     <p id="average-box"><span id="big-average">-</span> / 5</p>
@@ -75,7 +78,7 @@
                     <!-- napis dla autora quizu albo niezalogowanego, pokazuje go JavaScript -->
                     <p id="rating-info"></p>
                     <!-- formularz oceny, widoczny tylko dla zalogowanego, pokazuje go JavaScript -->
-                    <form id="rating-form">
+                    <form id="rating-form" method="post">
                         <span class="bold">twoja ocena</span>
                         <div id="stars">
                             <label><input type="radio" name="rating" value="1"> 1 ★</label>
@@ -86,25 +89,26 @@
                         </div>
                         <label>
                             komentarz (nieobowiązkowy)
-                            <textarea class="field" id="rating-comment" maxlength="1000" placeholder="napisz, co myślisz o tym quizie"></textarea>
+                            <textarea class="field" id="rating-comment" name="comment" maxlength="1000" placeholder="napisz, co myślisz o tym quizie"></textarea>
                         </label>
-                        <div id="rating-errors"></div>
+                        <div id="rating-errors" role="alert"></div>
                         <div>
-                            <button class="button yellow" type="button" id="send-rating" onclick="sendRating()">dodaj ocenę</button>
-                            <button class="button" type="button" id="delete-rating" onclick="deleteRating()">usuń ocenę</button>
+                            <button class="button yellow" type="submit" id="send-rating">dodaj ocenę</button>
+                            <button class="button" type="button" id="delete-rating">usuń komentarz</button>
                         </div>
                     </form>
+                    <p id="rating-status" role="status"></p>
                     <!-- komentarze wstawia JavaScript -->
                     <ul id="comments">
-                        <li class="loading">ładuję oceny...</li>
                     </ul>
                 </div>
             </div>
         </section>
+        </div>
 <?php include 'includes/footer.php'; ?>
     <!-- najpierw wygląd, potem komunikacja z bazą -->
     <script src="js/common.js"></script>
     <script src="js/quiz.js"></script>
-    <script src="js/quiz-api.js"></script>
+    <script src="js/quiz-api.js" defer></script>
 </body>
 </html>

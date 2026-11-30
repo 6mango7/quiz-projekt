@@ -174,7 +174,7 @@ function drawRatings(ratings){
 
 // pokazuje odpowiednią część przy ocenach:
 // 'own' - napis "To Twój quiz...", 'guest' - link do logowania, 'user' - formularz oceny
-// myRating to ocena zalogowanej osoby (jeśli już oceniała, zaznacza gwiazdki i pokazuje "usuń ocenę")
+// myRating to ocena zalogowanej osoby (jeśli już oceniała, zaznacza gwiazdki i pokazuje "usuń komentarz")
 // myRating wygląda np. tak: { rating: 4, comment: "Fajny!" } albo jest null
 function showRatingForm(state, myRating){
     let info = document.getElementById("rating-info");
@@ -210,10 +210,8 @@ function showRatingForm(state, myRating){
                 radios[i].checked = true;
             }
         }
-        if(myRating.comment != null){
-            document.getElementById("rating-comment").value = myRating.comment;
-        }
-        document.getElementById("send-rating").textContent = "zmień ocenę";
+        document.getElementById("rating-comment").value = myRating.comment ?? "";
+        document.getElementById("send-rating").textContent = "dodaj komentarz";
         document.getElementById("delete-rating").style.display = "inline-block";
     }
     else{

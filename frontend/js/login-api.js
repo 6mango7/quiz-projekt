@@ -24,7 +24,8 @@ async function submitAccount(event, action){
     await account;
     const result = await api(action + ".php", data);
     if(result.ok){
-        location.href = "index.php";
+        const next = new URLSearchParams(location.search).get("next");
+        location.href = /^quiz\.php\?id=[1-9][0-9]*$/.test(next) ? next : "index.php";
         return;
     }
     submittingAccount = false;
