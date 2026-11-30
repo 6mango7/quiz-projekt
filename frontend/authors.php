@@ -18,19 +18,19 @@
                     <span class="avatar color-1">S</span>
                     <h3>Szymon Maniak</h3>
                     <span class="sticker color-1">frontend</span>
-                    <p>Wygląd strony: HTML, CSS i JavaScript wszystkich podstron, plansza gry, edytor quizów, menu konta, motyw jasny i ciemny. Do tego Docker i projekt bazy danych (z Adamem).</p>
+                    <p>Wygląd strony: HTML, CSS i JavaScript wszystkich podstron, plansza gry, edytor quizów, menu konta, motyw jasny i ciemny. Do tego Docker i przykładowe quizy na start.</p>
                 </li>
                 <li class="card author">
                     <span class="avatar color-2">A</span>
                     <h3>Adam Strużyk</h3>
                     <span class="sticker color-2">backend</span>
-                    <p>API w PHP: logowanie, quizy, edytor, gra, oceny, profil i ustawienia konta. Do tego projekt bazy danych (z Szymonem).</p>
+                    <p>API w PHP: logowanie, quizy, edytor, gra, oceny, profil i ustawienia konta.</p>
                 </li>
                 <li class="card author">
                     <span class="avatar color-4">I</span>
                     <h3>Ivan Prokopenko</h3>
-                    <span class="sticker color-4">testy</span>
-                    <p>Testy automatyczne w Playwright i GitHub Actions oraz podłączenie strony do API: logowanie, strona główna i lista quizów.</p>
+                    <span class="sticker color-4">baza danych</span>
+                    <p>Baza danych MySQL: wszystkie tabele i relacje. Do tego testy automatyczne w Playwright i GitHub Actions oraz podłączenie strony do API: logowanie, strona główna i lista quizów.</p>
                 </li>
             </ul>
         </section>
