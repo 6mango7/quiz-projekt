@@ -12,7 +12,7 @@ let options = [];
 // id quizu, wpisuje je drawQuiz(), potrzebne do formularza "graj!" i linku do logowania
 let quizId = 0;
 
-// wpisuje tytuł, opis, kategorię (naklejka i link w ścieżce), autora z datą
+// wpisuje tytuł, opis, kategorię, autora z datą
 // i link "edytuj quiz", jeśli to quiz zalogowanej osoby, wywołuje ją loadQuiz()
 // quiz wygląda np. tak:
 // { id: 1, title: "...", description: "...", category: { id: 1, name: "jedzenie" },
@@ -26,10 +26,6 @@ function drawQuiz(quiz){
     if(quiz.description != null){
         document.getElementById("quiz-description").textContent = quiz.description;
     }
-
-    let categoryLink = document.getElementById("category-link");
-    categoryLink.textContent = quiz.category.name;
-    categoryLink.href = "quizzes.php?category=" + quiz.category.id;
 
     // "autor: demo - dodany 03.11.2026 - edytuj quiz"
     let author = document.getElementById("quiz-author");

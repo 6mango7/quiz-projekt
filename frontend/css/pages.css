@@ -192,6 +192,28 @@
 }
 
 /* profil */
+#profile-content:not([hidden]){
+    display: grid;
+    gap: 32px;
+}
+
+#profile-status:empty, #settings-status:empty{
+    display: none;
+}
+
+#profile-quizzes .editable-quiz{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+#profile-quizzes .editable-quiz .quiz-card{
+    align-self: stretch;
+    flex: 1;
+    height: auto;
+}
+
 /* używa: profile.php */
 #profile-head{
     display: grid;
@@ -223,12 +245,22 @@
     gap: 12px;
 }
 
+@media (max-width: 630px){
+    #profile-content #stats{
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 /* używa: profile.php, quiz.php, play.php */
 .stat{
     padding: 10px 14px;
     border: 3px solid #171717;
     border-radius: 14px;
     background-color: #fffdf8;
+}
+
+#profile-content .stat-label{
+    font-size: 16px;
 }
 
 /* używa: profile.php, quiz.php, play.php */
@@ -278,6 +310,10 @@
 #last-ratings .empty, #comments .empty{
     border-style: dashed;
     background-color: transparent;
+}
+
+#last-ratings .rating-top{
+    font-size: 16px;
 }
 
 /* używa: profile.php, quiz.php (wstawia JavaScript) */

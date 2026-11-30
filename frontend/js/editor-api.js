@@ -1,29 +1,99 @@
-// Edytor quizu - KOMUNIKACJA Z BAZĄ (pobieranie i wysyłanie danych do API).
-// Wygląd jest w pliku editor.js - stamtąd wywołujemy funkcje do rysowania.
-// Adresy API i nazwy pól ustalić z backendem.
+const editorForm = document.getElementById("editor");
+const deleteQuizDialog = document.getElementById("delete-quiz-dialog");
+const quizId = new URLSearchParams(location.search).get("id");
+let savingQuiz = false;
 
-// start strony: sprawdza, czy ktoś jest zalogowany, pobiera kategorie,
-// a jeśli w adresie jest ?id=..., pobiera też quiz do edycji
-function startEditor(){
+async function startEditor(){
+    const session = await account;
+    if(session.ok && !session.data){
+        location.replace("login.php");
+        return;
+    }
+    if(!session.ok){
+        showErrors(session.data.errors);
+        return;
+    }
+
+    const categories = await api("categories.php");
+    if(!categories.ok){
+        showErrors(categories.data.errors);
+        return;
+    }
+    drawCategories(categories.data);
+
+    if(quizId !== null){
+        const result = await api("quiz-editor.php?id=" + encodeURIComponent(quizId));
+        if(result.status === 401){
+            location.replace("login.php");
+            return;
+        }
+        if(result.status === 403 || result.status === 404){
+            showPageError(String(result.status), result.data.errors.join(" "), "profile.php", "mój profil");
+            return;
+        }
+        if(!result.ok){
+            showErrors(result.data.errors);
+            return;
+        }
+        fillEditor(result.data);
+    }
+    else{
+        drawOptions();
+    }
+    editorForm.inert = false;
 }
 
-// pobiera kategorie z API i przekazuje je do drawCategories(categories)
-function loadCategories(){
+async function sendEditorRequest(endpoint, data, destination){
+    if(savingQuiz){
+        return;
+    }
+    savingQuiz = true;
+    showErrors([]);
+    editorForm.inert = true;
+
+    const result = await api(endpoint, data);
+    if(result.status === 401){
+        location.replace("login.php");
+        return;
+    }
+    if(result.ok){
+        location.href = destination(result.data);
+        return;
+    }
+
+    showErrors(result.data.errors);
+    editorForm.inert = false;
+    savingQuiz = false;
 }
 
-// pobiera quiz o podanym id z API i przekazuje go do fillEditor(quiz)
-// gdy quizu nie ma: showPageError("404", "Nie ma takiego quizu.", "index.php", "strona główna"),
-// a gdy to cudzy quiz: showPageError("403", "To nie jest Twój quiz - edytować może tylko autor.", "index.php", "strona główna")
-function loadQuiz(){
-}
+editorForm.addEventListener("submit", event => {
+    event.preventDefault();
+    if(editorForm.inert){
+        return;
+    }
+    const data = new FormData();
+    data.set("id", quizId ?? "0");
+    data.set("title", document.getElementById("title").value);
+    data.set("description", document.getElementById("description").value);
+    data.set("category", document.getElementById("category").value);
+    data.set("options", JSON.stringify(options.map(({ id, name, image, file }, index) => {
+        if(image === "file"){
+            data.set("photo" + index, file);
+        }
+        return { id, name, image };
+    })));
+    sendEditorRequest("save-quiz.php", data, quiz => "quiz.php?id=" + quiz.id);
+});
 
-// wysyła quiz do zapisania: tytuł, opis, kategorię i tablicę options
-// błędy z API przekazuje do showErrors(errors), po zapisie przechodzi na stronę quizu
-function saveQuiz(){
-}
+document.getElementById("delete-quiz").addEventListener("click", () => {
+    deleteQuizDialog.returnValue = "";
+    deleteQuizDialog.showModal();
+});
 
-// pyta "na pewno?", wysyła do API prośbę o usunięcie quizu i przechodzi na profil
-function deleteQuiz(){
-}
+deleteQuizDialog.addEventListener("close", () => {
+    if(deleteQuizDialog.returnValue === "delete"){
+        sendEditorRequest("delete-quiz.php", { id: quizId }, () => "profile.php");
+    }
+});
 
 startEditor();

@@ -62,7 +62,6 @@ h3{
 /* używa: editor.php (wstawia JavaScript) */
 .option-row .button{
     padding: 5px 10px;
-    font-size: 14px;
 }
 
 /* używa: editor.php (wstawia JavaScript) */
@@ -127,6 +126,9 @@ h3{
 
 /* używa: editor.php */
 #cancel{
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     font-weight: 900;
     text-transform: uppercase;
 }
@@ -145,11 +147,7 @@ h3{
 
 /* używa: editor.php */
 #emoji-window{
-    display: none;
-    position: fixed;
-    top: 100px;
-    left: 25%;
-    width: 50%;
+    width: min(44rem, calc(100% - 32px));
     padding: 20px;
 }
 
@@ -189,4 +187,38 @@ h3{
 #emoji-list img{
     width: 32px;
     height: 32px;
+}
+
+.confirm-dialog{
+    width: min(32rem, calc(100% - 32px));
+    padding: 20px;
+}
+
+.confirm-dialog h2{
+    margin-bottom: 16px;
+}
+
+.confirm-dialog::backdrop, #emoji-window::backdrop{
+    background: #0009;
+}
+
+.photo-field{
+    position: relative;
+}
+
+.photo-field input{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.photo-field:focus-within{
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+#errors:not(:empty){
+    margin-bottom: 16px;
 }
