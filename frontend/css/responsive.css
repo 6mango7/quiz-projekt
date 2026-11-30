@@ -202,33 +202,116 @@
     }
 }
 
-/* wąski ekran: linki menu nie mieszczą się w jednym wierszu */
-@media (max-width: 600px){
-    /* linki układają się w kilku wierszach zamiast przewijać się w bok */
-    /* używa: wszystkie strony */
-    #menu{
-        grid-auto-flow: row;
-        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-        overflow-x: visible;
+/* rozwijane menu mobilne */
+@media (width < 768px){
+    header{
+        position: relative;
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        grid-template-areas: "burger logo theme login";
+        max-width: calc(100vw - 32px);
     }
 
-    /* używa: wszystkie strony */
-    #menu a{
-        text-align: center;
+    header #logo{
+        font-size: 20px;
+        white-space: nowrap;
+    }
+
+    #logo img{
+        width: 30px;
+    }
+
+    #mobile-menu:not([hidden]){
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        font-size: 24px;
+    }
+
+    #mobile-menu:not([hidden])[aria-expanded="false"] ~ #menu{
+        display: none;
+    }
+
+    #menu{
+        position: absolute;
+        inset: calc(100% + 8px) 0 auto;
+        z-index: 9;
+        grid-area: auto;
+        grid-auto-flow: row;
+        justify-content: stretch;
+        padding: 8px;
+        border: 3px solid currentColor;
+        border-radius: 14px;
+        background: inherit;
+    }
+
+    #mobile-menu[hidden] ~ #menu{
+        position: static;
+        grid-column: 1 / -1;
+    }
+
+    #account-menu summary{
+        max-width: 150px;
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    #account-login{
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+@media (width < 602px){
+    header{
+        column-gap: 6px;
+        padding-inline: 5px;
+    }
+
+    #mobile-menu{
+        margin-inline-end: 6px;
+    }
+
+    #mobile-menu:not([hidden]), #theme-button, #login-button, #account-menu summary{
+        width: 46px;
+        height: 46px;
+        padding: 0;
+    }
+
+    #theme-button, #login-button, #account-menu summary{
+        place-content: center;
+        grid-template-columns: auto;
+    }
+
+    #theme-button, #login-button{
+        display: grid;
+    }
+
+    .header-label{
+        display: none;
+    }
+
+    .header-icon{
+        display: inline;
+        font-size: 22px;
+    }
+
+    #account-login{
+        position: absolute;
+        width: 1px;
+        clip-path: inset(50%);
+    }
+}
+
+@media (width < 384px){
+    #logo span{
+        display: none;
     }
 }
 
 /* telefon */
 @media (max-width: 480px){
-    /* używa: wszystkie strony */
-    header{
-        grid-template-columns: 1fr 1fr;
-        grid-template-areas:
-            "logo logo"
-            "theme login"
-            "menu menu";
-    }
-
     /* używa: wszystkie strony */
     header .button{
         padding: 9px 10px;
