@@ -1,5 +1,6 @@
 // Edytor quizu - WYGLĄD (rysowanie, okno emoji, lista opcji).
 // Komunikacja z bazą jest w pliku editor-api.js.
+// Odmianę słów (plural) i komunikat błędu strony (showPageError) robią funkcje z pliku common.js.
 
 // lista opcji quizu, korzysta z niej też saveQuiz() w editor-api.js
 // jedna opcja wygląda tak:
@@ -188,10 +189,29 @@ function chooseEmoji(code){
     drawOptions();
 }
 
-// zamyka okno z emoji, wywołuje ją przycisk "zamknij"
+// zamyka okno z emoji, wywołuje ją przycisk "zamknij" i klawisz Escape
 function closeEmoji(){
     document.getElementById("emoji-window").style.display = "none";
 }
+
+// Enter w polu "nazwa nowej opcji" działa tak samo jak przycisk "+ dodaj"
+// wywołuje ją pole new-option (onkeydown w editor.php)
+function newOptionKey(event){
+    if(event.key == "Enter"){
+        // bez tego Enter mógłby wysłać cały formularz
+        event.preventDefault();
+        addOption();
+    }
+}
+
+// Escape zamyka okno z emoji (jeśli jest otwarte)
+function pressEscape(event){
+    if(event.key == "Escape"){
+        closeEmoji();
+    }
+}
+
+document.onkeydown = pressEscape;
 
 // pokazuje czerwone pole z błędami, wywołuje ją saveQuiz()
 // errors to tablica napisów, np. ["Podaj tytuł.", "Wybierz kategorię."]
@@ -219,20 +239,6 @@ function showErrors(errors){
 // zapisuje nową nazwę opcji, gdy ktoś ją poprawi w polu na liście
 function changeName(number, value){
     options[number].name = value;
-}
-
-// zwraca słowo w dobrej formie, np. 1 opcja, 3 opcje, 5 opcji, 22 opcje, 12 opcji
-function plural(number, one, few, many){
-    if(number == 1){
-        return one;
-    }
-
-    let lastDigit = number % 10;
-    let lastTwoDigits = number % 100;
-    if(lastDigit >= 2 && lastDigit <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)){
-        return few;
-    }
-    return many;
 }
 
 // tworzy przycisk z tekstem i funkcją do wywołania po kliknięciu

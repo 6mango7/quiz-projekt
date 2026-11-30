@@ -50,10 +50,24 @@
             ?>
         </nav>
         <button class="button" type="button" id="theme-button" onclick="toggleTheme()">motyw</button>
-        <div class="site-header__account">
+        <!-- konto: niezalogowany widzi "zaloguj się", zalogowany - menu z loginem (przełącza JavaScript) -->
+        <div id="account">
             <a class="button yellow" id="login-button" href="login.php">zaloguj się</a>
-            <button class="button" type="button" id="logout-button" hidden>wyloguj się</button>
+            <!-- details i summary to rozwijane menu wbudowane w HTML, otwiera się po kliknięciu -->
+            <details id="account-menu">
+                <summary class="button">
+                    <span id="account-avatar">?</span>
+                    <span id="account-login"></span>
+                </summary>
+                <div class="card" id="account-dropdown">
+                    <a href="profile.php">mój profil</a>
+                    <a href="editor.php">nowy quiz</a>
+                    <a href="settings.php">ustawienia</a>
+                    <button type="button" onclick="logOut()">wyloguj</button>
+                </div>
+            </details>
         </div>
-        <p class="site-header__message" id="account-message" role="status"></p>
+        <!-- komunikat o błędzie konta (np. brak połączenia z serwerem), wpisuje go header-api.js -->
+        <p id="account-message" role="status"></p>
     </header>
     <main>
