@@ -23,6 +23,14 @@ header{
     width: 40px;
 }
 
+#mobile-menu, .header-icon{
+    display: none;
+}
+
+#mobile-menu{
+    grid-area: burger;
+}
+
 /* używa: wszystkie strony */
 #menu{
     grid-area: menu;
