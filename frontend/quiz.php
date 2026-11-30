@@ -4,7 +4,6 @@
     include 'includes/header.php';
 ?>
         <section>
-            <p id="breadcrumbs"><a href="quizzes.php">quizy</a> / <a href="quizzes.php" id="category-link">...</a></p>
             <div id="quiz-columns">
                 <div class="card" id="quiz-board">
                     <span class="sticker" id="quiz-category">quiz</span>

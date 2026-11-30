@@ -83,14 +83,6 @@
         justify-self: start;
     }
 
-    /* używa: editor.php */
-    #emoji-window{
-        top: 70px;
-        left: 16px;
-        right: 16px;
-        width: auto;
-    }
-
     /* używa: authors.php */
     #about{
         padding: 24px;
