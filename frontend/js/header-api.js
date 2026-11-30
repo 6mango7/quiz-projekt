@@ -1,6 +1,6 @@
+// Konto w nagłówku - KOMUNIKACJA Z BAZĄ (sprawdzenie, kto jest zalogowany, i wylogowanie).
+// Wygląd menu konta jest w pliku account.js (showAccount).
 const account = api("me.php");
-const loginLink = document.getElementById("login-button");
-const logoutButton = document.getElementById("logout-button");
 const accountMessage = document.getElementById("account-message");
 
 account.then(result => {
@@ -9,19 +9,17 @@ account.then(result => {
         return;
     }
     if(result.data){
-        loginLink.hidden = true;
-        logoutButton.hidden = false;
+        showAccount(result.data);
     }
 });
 
-logoutButton.addEventListener("click", async () => {
-    logoutButton.disabled = true;
+// wywołuje ją przycisk "wyloguj" w menu konta
+async function logOut(){
     accountMessage.textContent = "";
     const result = await api("logout.php", {});
     if(result.ok){
         location.href = "index.php";
         return;
     }
-    logoutButton.disabled = false;
     accountMessage.textContent = result.data.errors.join(" ");
-});
+}

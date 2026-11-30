@@ -56,6 +56,6 @@
     <!-- najpierw wygląd, potem komunikacja z bazą -->
     <script src="js/common.js"></script>
     <script src="js/home.js"></script>
-    <script src="js/home-api.js"></script>
+    <script src="js/home-api.js" defer></script>
 </body>
 </html>

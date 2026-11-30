@@ -1,29 +1,79 @@
-// Ustawienia - KOMUNIKACJA Z BAZĄ (pobieranie i wysyłanie danych do API).
-// Wygląd jest w pliku settings.js - stamtąd wywołujemy funkcje do rysowania.
-// Adres API i nazwy pól ustalić z backendem.
+const settingsForms = document.querySelectorAll("#settings form");
+const deleteAccountDialog = document.getElementById("delete-account-dialog");
 
-// start strony: niezalogowanego odsyła na login.php,
-// zalogowanemu pobiera e-mail i opis i przekazuje je do fillSettings(email, description)
-function loadSettings(){
+async function loadSettings(){
+    const result = await api("settings.php");
+    if(result.status === 401){
+        location.replace("login.php");
+        return;
+    }
+    if(!result.ok){
+        document.getElementById("settings-status").textContent = result.data.errors.join(" ");
+        return;
+    }
+
+    fillSettings(result.data.email, result.data.description);
+    settingsForms.forEach(form => form.inert = false);
+    document.getElementById("settings-status").textContent = "";
 }
 
-// wysyła nowy e-mail i opis do API,
-// błędy przekazuje do showErrors('profile-errors', errors), a po zapisie wywołuje showSaved(text)
-// wywołuje ją przycisk "zapisz"
-function saveProfile(){
+async function submitSettings(form, endpoint, fields, errorId, onSaved){
+    if(form.dataset.saving){
+        return;
+    }
+    form.dataset.saving = "true";
+    const button = form.querySelector("[type=submit]");
+    button.disabled = true;
+    showErrors(errorId, []);
+
+    const result = await api(endpoint, fields);
+    if(result.status === 401){
+        location.replace("login.php");
+        return;
+    }
+    if(result.ok){
+        onSaved();
+    }
+    else{
+        showErrors(errorId, result.data.errors);
+    }
+    button.disabled = false;
+    delete form.dataset.saving;
 }
 
-// wysyła obecne hasło, nowe hasło i powtórzenie do API,
-// błędy przekazuje do showErrors('password-errors', errors),
-// po zmianie wywołuje clearPasswordForm() i showSaved(text)
-// wywołuje ją przycisk "zmień hasło"
-function changePassword(){
-}
+document.getElementById("profile-form").addEventListener("submit", event => {
+    event.preventDefault();
+    submitSettings(event.currentTarget, "save-settings.php", {
+        email: document.getElementById("settings-email").value,
+        description: document.getElementById("settings-description").value
+    }, "profile-errors", () => showSaved("profile-saved", "Zapisano."));
+});
 
-// pyta "na pewno usunąć konto?", wysyła hasło do API,
-// błędy przekazuje do showErrors('delete-errors', errors), a po usunięciu przechodzi na index.php
-// wywołuje ją przycisk "usuń konto na zawsze"
-function deleteAccount(){
-}
+document.getElementById("password-form").addEventListener("submit", event => {
+    event.preventDefault();
+    submitSettings(event.currentTarget, "change-password.php", {
+        current_password: document.getElementById("current-password").value,
+        new_password: document.getElementById("new-password").value,
+        repeat_password: document.getElementById("repeat-password").value
+    }, "password-errors", () => {
+        clearPasswordForm();
+        showSaved("password-saved", "Hasło zostało zmienione.");
+    });
+});
+
+const deleteAccountForm = document.getElementById("delete-form");
+deleteAccountForm.addEventListener("submit", event => {
+    event.preventDefault();
+    deleteAccountDialog.returnValue = "";
+    deleteAccountDialog.showModal();
+});
+
+deleteAccountDialog.addEventListener("close", () => {
+    if(deleteAccountDialog.returnValue === "delete"){
+        submitSettings(deleteAccountForm, "delete-account.php", {
+            password: document.getElementById("delete-password").value
+        }, "delete-errors", () => location.replace("index.php"));
+    }
+});
 
 loadSettings();

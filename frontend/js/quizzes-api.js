@@ -1,20 +1,56 @@
-// Lista quizów - KOMUNIKACJA Z BAZĄ (pobieranie danych z API).
-// Wygląd jest w pliku quizzes.js - stamtąd wywołujemy funkcje do rysowania.
-// Adresy API i nazwy pól ustalić z backendem.
+const moreQuizzes = document.querySelector("#load-more button");
+const catalogList = document.getElementById("quiz-list");
+const catalogError = document.getElementById("quiz-list-error");
 
-// start strony: wypełnia filtry (fillFilters), pobiera kategorie i pierwsze quizy
 function startQuizzes(){
+    fillFilters();
+    loadCategories();
+    loadQuizzes();
 }
 
-// pobiera kategorie z API i przekazuje je do drawCategories(categories)
-function loadCategories(){
+async function loadCategories(){
+    const result = await api("categories.php");
+    if(result.ok){
+        drawCategories(result.data);
+        return;
+    }
+    document.getElementById("categories-error").textContent =
+        "Nie udało się wczytać kategorii. Spróbuj odświeżyć stronę.";
 }
 
-// pobiera kolejną porcję quizów (np. po 12) z wyszukiwaniem, kategorią i sortowaniem z adresu,
-// przekazuje je do drawQuizzes(quizzes), liczbę wszystkich do drawCounter(total),
-// a do showLoadMore(true/false) informację, czy są jeszcze następne
-// wywołuje ją też przycisk "pokaż więcej"
-function loadQuizzes(){
+async function loadQuizzes(){
+    if(moreQuizzes.getAttribute("aria-disabled") === "true"){
+        return;
+    }
+    moreQuizzes.setAttribute("aria-disabled", "true");
+    catalogError.textContent = "";
+
+    const offset = catalogList.querySelectorAll(".quiz-card").length;
+    const params = new URLSearchParams({
+        category: paramOrDefault("category", "0"),
+        search: paramOrDefault("search", ""),
+        sort: paramOrDefault("sort", "popular"),
+        limit: 12,
+        offset
+    });
+    const result = await api("quizzes.php?" + params);
+    moreQuizzes.removeAttribute("aria-disabled");
+
+    if(!result.ok){
+        removeLoading(catalogList);
+        catalogError.textContent = "Nie udało się wczytać quizów.";
+        moreQuizzes.textContent = "spróbuj ponownie";
+        showLoadMore(true);
+        return;
+    }
+    drawQuizzes(result.data.quizzes);
+    drawCounter(result.data.total);
+    if(document.activeElement === moreQuizzes){
+        (catalogList.querySelectorAll(".quiz-card")[offset] ?? document.getElementById("counter")).focus();
+    }
+    moreQuizzes.textContent = "pokaż więcej";
+    showLoadMore(result.data.hasMore);
 }
 
+moreQuizzes.addEventListener("click", loadQuizzes);
 startQuizzes();

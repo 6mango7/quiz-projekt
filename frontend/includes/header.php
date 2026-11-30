@@ -22,11 +22,15 @@
     <script src="js/theme.js"></script>
     <script src="js/api.js" defer></script>
     <script src="js/header-api.js" defer></script>
+    <script src="js/mobile-menu.js" defer></script>
     <title><?php echo $title; ?> - quizownia</title>
 </head>
 <body>
     <header class="card">
-        <a id="logo" href="index.php"><img src="img/icon.svg" alt="logo"> quizownia</a>
+        <button class="button" type="button" id="mobile-menu" aria-label="Menu główne" aria-controls="menu" aria-expanded="false" hidden>
+            <span aria-hidden="true">☰</span>
+        </button>
+        <a id="logo" href="index.php" aria-label="quizownia"><img src="img/icon.svg" alt=""> <span>quizownia</span></a>
         <nav id="menu" aria-label="Menu główne">
             <!-- menu, link do otwartej strony jest podświetlony -->
             <?php
@@ -40,7 +44,7 @@
                 $text = "";
                 foreach($menu as $file => $label){
                     if($file == $page){
-                        $text .= "<a href='$file' class='active'>$label</a>";
+                        $text .= "<a href='$file' class='active' aria-current='page'>$label</a>";
                     }
                     else{
                         $text .= "<a href='$file'>$label</a>";
@@ -49,11 +53,25 @@
                 echo $text;
             ?>
         </nav>
-        <button class="button" type="button" id="theme-button" onclick="toggleTheme()">motyw</button>
-        <div class="site-header__account">
-            <a class="button yellow" id="login-button" href="login.php">zaloguj się</a>
-            <button class="button" type="button" id="logout-button" hidden>wyloguj się</button>
+        <button class="button" type="button" id="theme-button" aria-label="motyw" onclick="toggleTheme()"><span class="header-label">motyw</span><span class="header-icon" aria-hidden="true">◐</span></button>
+        <!-- konto: niezalogowany widzi "zaloguj się", zalogowany - menu z loginem (przełącza JavaScript) -->
+        <div id="account">
+            <a class="button yellow" id="login-button" href="login.php" aria-label="zaloguj się"><span class="header-label">zaloguj się</span><span class="header-icon" aria-hidden="true">↪</span></a>
+            <!-- details i summary to rozwijane menu wbudowane w HTML, otwiera się po kliknięciu -->
+            <details id="account-menu">
+                <summary class="button" aria-labelledby="account-login">
+                    <span id="account-avatar" aria-hidden="true">?</span>
+                    <span id="account-login"></span>
+                </summary>
+                <div class="card" id="account-dropdown">
+                    <a href="profile.php">mój profil</a>
+                    <a href="editor.php">nowy quiz</a>
+                    <a href="settings.php">ustawienia</a>
+                    <button type="button" onclick="logOut()">wyloguj</button>
+                </div>
+            </details>
         </div>
-        <p class="site-header__message" id="account-message" role="status"></p>
+        <!-- komunikat o błędzie konta (np. brak połączenia z serwerem), wpisuje go header-api.js -->
+        <p id="account-message" role="status"></p>
     </header>
     <main>

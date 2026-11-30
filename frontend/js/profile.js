@@ -33,7 +33,7 @@ function showOwnerButtons(){
 
 // wstawia karty quizów użytkownika albo napis "Brak quizów."
 // quizzes to tablica quizów - jeden quiz jest opisany w common.js
-function drawQuizzes(quizzes){
+function drawQuizzes(quizzes, own){
     let list = document.getElementById("profile-quizzes");
     list.innerHTML = "";
 
@@ -46,7 +46,18 @@ function drawQuizzes(quizzes){
     }
 
     for(let i = 0; i < quizzes.length; i++){
-        list.appendChild(makeCard(quizzes[i]));
+        const quiz = quizzes[i];
+        const item = makeCard(quiz);
+        if(own){
+            item.classList.add("editable-quiz");
+            const link = document.createElement("a");
+            link.className = "button";
+            link.href = "editor.php?id=" + quiz.id;
+            link.textContent = "edytuj quiz";
+            link.setAttribute("aria-label", "edytuj quiz " + quiz.title);
+            item.appendChild(link);
+        }
+        list.appendChild(item);
     }
 }
 

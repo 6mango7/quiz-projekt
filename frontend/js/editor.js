@@ -1,5 +1,6 @@
 // Edytor quizu - WYGLĄD (rysowanie, okno emoji, lista opcji).
 // Komunikacja z bazą jest w pliku editor-api.js.
+// Odmianę słów (plural) i komunikat błędu strony (showPageError) robią funkcje z pliku common.js.
 
 // lista opcji quizu, korzysta z niej też saveQuiz() w editor-api.js
 // jedna opcja wygląda tak:
@@ -61,15 +62,6 @@ function fillEditor(quiz){
     document.getElementById("heading").textContent = "edycja quizu";
     document.getElementById("save").textContent = "zapisz zmiany";
     document.getElementById("cancel").href = "quiz.php?id=" + quiz.id;
-
-    // ścieżka u góry: tytuł quizu / edycja
-    let breadcrumbs = document.getElementById("breadcrumbs");
-    breadcrumbs.innerHTML = "";
-    let link = document.createElement("a");
-    link.href = "quiz.php?id=" + quiz.id;
-    link.textContent = quiz.title;
-    breadcrumbs.appendChild(link);
-    breadcrumbs.appendChild(document.createTextNode(" / edycja"));
 
     document.getElementById("delete-zone").style.display = "block";
     drawOptions();
@@ -147,7 +139,7 @@ function choosePhoto(number, input){
 // za pierwszym razem wczytuje listę emoji z pliku img/emoji/lista.json
 async function openEmoji(number){
     emojiFor = number;
-    document.getElementById("emoji-window").style.display = "block";
+    document.getElementById("emoji-window").showModal();
 
     if(emojiLoaded == true){
         return;
@@ -186,11 +178,22 @@ function chooseEmoji(code){
     options[emojiFor].preview = "img/emoji/" + code + ".svg";
     closeEmoji();
     drawOptions();
+    document.querySelectorAll("#option-list li")[emojiFor].querySelector("button").focus();
 }
 
-// zamyka okno z emoji, wywołuje ją przycisk "zamknij"
+// zamyka okno z emoji po kliknięciu "zamknij" albo wyborze emoji
 function closeEmoji(){
-    document.getElementById("emoji-window").style.display = "none";
+    document.getElementById("emoji-window").close();
+}
+
+// Enter w polu "nazwa nowej opcji" działa tak samo jak przycisk "+ dodaj"
+// wywołuje ją pole new-option (onkeydown w editor.php)
+function newOptionKey(event){
+    if(event.key == "Enter"){
+        // bez tego Enter mógłby wysłać cały formularz
+        event.preventDefault();
+        addOption();
+    }
 }
 
 // pokazuje czerwone pole z błędami, wywołuje ją saveQuiz()
@@ -219,20 +222,6 @@ function showErrors(errors){
 // zapisuje nową nazwę opcji, gdy ktoś ją poprawi w polu na liście
 function changeName(number, value){
     options[number].name = value;
-}
-
-// zwraca słowo w dobrej formie, np. 1 opcja, 3 opcje, 5 opcji, 22 opcje, 12 opcji
-function plural(number, one, few, many){
-    if(number == 1){
-        return one;
-    }
-
-    let lastDigit = number % 10;
-    let lastTwoDigits = number % 100;
-    if(lastDigit >= 2 && lastDigit <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)){
-        return few;
-    }
-    return many;
 }
 
 // tworzy przycisk z tekstem i funkcją do wywołania po kliknięciu
@@ -279,9 +268,11 @@ function makeOptionRow(number){
     field.type = "text";
     field.maxLength = 60;
     field.value = option.name;
-    field.setAttribute("aria-label", "nazwa opcji " + (number + 1));
+    const label = document.createElement("label");
+    label.textContent = "nazwa opcji " + (number + 1);
     field.setAttribute("oninput", "changeName(" + number + ", this.value)");
-    row.appendChild(field);
+    label.appendChild(field);
+    row.appendChild(label);
 
     // przyciski: emoji, zdjęcie, bez obrazka
     let buttons = document.createElement("span");
@@ -289,12 +280,11 @@ function makeOptionRow(number){
     buttons.appendChild(makeButton("button", "emoji", "openEmoji(" + number + ")"));
 
     let photo = document.createElement("label");
-    photo.className = "button";
+    photo.className = "button photo-field";
     photo.textContent = "zdjęcie";
     let fileInput = document.createElement("input");
     fileInput.type = "file";
     fileInput.accept = "image/jpeg,image/png,image/gif,image/webp";
-    fileInput.hidden = true;
     fileInput.setAttribute("onchange", "choosePhoto(" + number + ", this)");
     photo.appendChild(fileInput);
     buttons.appendChild(photo);

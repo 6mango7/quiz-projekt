@@ -13,6 +13,18 @@ function drawNew(quizzes){
     drawList("new-list", quizzes);
 }
 
+// zamiast kart pokazuje napis, że nie udało się wczytać quizów,
+// wywołuje ją home-api.js, gdy API zwróci błąd
+function showHomeError(listId){
+    let list = document.getElementById(listId);
+    list.innerHTML = "";
+
+    let error = document.createElement("li");
+    error.className = "empty";
+    error.textContent = "Nie udało się wczytać quizów. Spróbuj odświeżyć stronę.";
+    list.appendChild(error);
+}
+
 // --- funkcje pomocnicze ---
 
 // wstawia karty do listy o podanym id,

@@ -1,9 +1,21 @@
-// Kontakt - KOMUNIKACJA Z BAZĄ (wysłanie wiadomości do API).
-// Wygląd jest w pliku contact.js - stamtąd wywołujemy funkcje do rysowania.
-// Adres API i nazwy pól ustalić z backendem.
+const contactForm = document.getElementById("contact");
+const sendButton = contactForm.querySelector("button[type=submit]");
 
-// wysyła imię, e-mail, temat i wiadomość do API (zapis w tabeli wiadomosci),
-// błędy przekazuje do showErrors(errors), a po udanym wysłaniu wywołuje showSent(email)
-// wywołuje ją przycisk "wyślij"
-function sendMessage(){
-}
+contactForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if(sendButton.disabled){
+        return;
+    }
+    sendButton.disabled = true;
+    showErrors([]);
+
+    const result = await api("contact.php", Object.fromEntries(new FormData(contactForm)));
+    if(result.ok){
+        showSent(result.data.email);
+        contactForm.querySelector("a").focus();
+        return;
+    }
+    showErrors(result.data.errors);
+    sendButton.disabled = false;
+    sendButton.focus();
+});

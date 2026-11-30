@@ -1,17 +1,21 @@
-/* tablet i telefon */
-@media (max-width: 860px){
-    /* używa: wszystkie strony */
-    body{
-        gap: 26px;
-        padding: 14px 16px;
-    }
-
+/* mniejszy laptop i okno na pół ekranu: menu nie mieści się obok logo i przycisków */
+@media (max-width: 1100px){
+    /* menu przechodzi do drugiego wiersza nagłówka, na całą szerokość */
     /* używa: wszystkie strony */
     header{
         grid-template-columns: 1fr auto auto;
         grid-template-areas:
             "logo theme login"
             "menu menu menu";
+    }
+}
+
+/* tablet i telefon */
+@media (max-width: 860px){
+    /* używa: wszystkie strony */
+    body{
+        gap: 26px;
+        padding: 14px 16px;
     }
 
     /* używa: wszystkie strony */
@@ -79,14 +83,6 @@
         justify-self: start;
     }
 
-    /* używa: editor.php */
-    #emoji-window{
-        top: 70px;
-        left: 16px;
-        right: 16px;
-        width: auto;
-    }
-
     /* używa: authors.php */
     #about{
         padding: 24px;
@@ -97,13 +93,13 @@
         font-size: 38px;
     }
 
-    /* używa: 404.php */
+    /* używa: 404.php, a przez showPageError() z common.js: quiz.php, play.php, profile.php, editor.php */
     #not-found{
         margin: 10px auto;
         padding: 24px;
     }
 
-    /* używa: 404.php */
+    /* używa: 404.php, a przez showPageError() z common.js: quiz.php, play.php, profile.php, editor.php */
     #big-number{
         font-size: 72px;
     }
@@ -126,7 +122,7 @@
 
     /* używa: quiz.php */
     #quiz-columns, #ratings-columns{
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     /* używa: quiz.php */
@@ -206,17 +202,116 @@
     }
 }
 
-/* telefon */
-@media (max-width: 480px){
-    /* używa: wszystkie strony */
+/* rozwijane menu mobilne */
+@media (width < 768px){
     header{
-        grid-template-columns: 1fr 1fr;
-        grid-template-areas:
-            "logo logo"
-            "theme login"
-            "menu menu";
+        position: relative;
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        grid-template-areas: "burger logo theme login";
+        max-width: calc(100vw - 32px);
     }
 
+    header #logo{
+        font-size: 20px;
+        white-space: nowrap;
+    }
+
+    #logo img{
+        width: 30px;
+    }
+
+    #mobile-menu:not([hidden]){
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        font-size: 24px;
+    }
+
+    #mobile-menu:not([hidden])[aria-expanded="false"] ~ #menu{
+        display: none;
+    }
+
+    #menu{
+        position: absolute;
+        inset: calc(100% + 8px) 0 auto;
+        z-index: 9;
+        grid-area: auto;
+        grid-auto-flow: row;
+        justify-content: stretch;
+        padding: 8px;
+        border: 3px solid currentColor;
+        border-radius: 14px;
+        background: inherit;
+    }
+
+    #mobile-menu[hidden] ~ #menu{
+        position: static;
+        grid-column: 1 / -1;
+    }
+
+    #account-menu summary{
+        max-width: 150px;
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    #account-login{
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+@media (width < 602px){
+    header{
+        column-gap: 6px;
+        padding-inline: 5px;
+    }
+
+    #mobile-menu{
+        margin-inline-end: 6px;
+    }
+
+    #mobile-menu:not([hidden]), #theme-button, #login-button, #account-menu summary{
+        width: 46px;
+        height: 46px;
+        padding: 0;
+    }
+
+    #theme-button, #login-button, #account-menu summary{
+        place-content: center;
+        grid-template-columns: auto;
+    }
+
+    #theme-button, #login-button{
+        display: grid;
+    }
+
+    .header-label{
+        display: none;
+    }
+
+    .header-icon{
+        display: inline;
+        font-size: 22px;
+    }
+
+    #account-login{
+        position: absolute;
+        width: 1px;
+        clip-path: inset(50%);
+    }
+}
+
+@media (width < 384px){
+    #logo span{
+        display: none;
+    }
+}
+
+/* telefon */
+@media (max-width: 480px){
     /* używa: wszystkie strony */
     header .button{
         padding: 9px 10px;
@@ -225,6 +320,19 @@
     /* używa: quiz.php */
     #quiz-board h1{
         font-size: 32px;
+    }
+
+    #ranking th, #ranking td{
+        padding-inline: 3px;
+    }
+
+    .tile .image{
+        width: 72px;
+        height: 72px;
+    }
+
+    .tile .letters{
+        line-height: 68px;
     }
 
     /* na wąskim telefonie mniejsze kółko "czy?" na planszy gry */

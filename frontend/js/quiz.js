@@ -12,7 +12,7 @@ let options = [];
 // id quizu, wpisuje je drawQuiz(), potrzebne do formularza "graj!" i linku do logowania
 let quizId = 0;
 
-// wpisuje tytuł, opis, kategorię (naklejka i link w ścieżce), autora z datą
+// wpisuje tytuł, opis, kategorię, autora z datą
 // i link "edytuj quiz", jeśli to quiz zalogowanej osoby, wywołuje ją loadQuiz()
 // quiz wygląda np. tak:
 // { id: 1, title: "...", description: "...", category: { id: 1, name: "jedzenie" },
@@ -26,10 +26,6 @@ function drawQuiz(quiz){
     if(quiz.description != null){
         document.getElementById("quiz-description").textContent = quiz.description;
     }
-
-    let categoryLink = document.getElementById("category-link");
-    categoryLink.textContent = quiz.category.name;
-    categoryLink.href = "quizzes.php?category=" + quiz.category.id;
 
     // "autor: demo - dodany 03.11.2026 - edytuj quiz"
     let author = document.getElementById("quiz-author");
@@ -178,7 +174,7 @@ function drawRatings(ratings){
 
 // pokazuje odpowiednią część przy ocenach:
 // 'own' - napis "To Twój quiz...", 'guest' - link do logowania, 'user' - formularz oceny
-// myRating to ocena zalogowanej osoby (jeśli już oceniała, zaznacza gwiazdki i pokazuje "usuń ocenę")
+// myRating to ocena zalogowanej osoby (jeśli już oceniała, zaznacza gwiazdki i pokazuje "usuń komentarz")
 // myRating wygląda np. tak: { rating: 4, comment: "Fajny!" } albo jest null
 function showRatingForm(state, myRating){
     let info = document.getElementById("rating-info");
@@ -214,10 +210,8 @@ function showRatingForm(state, myRating){
                 radios[i].checked = true;
             }
         }
-        if(myRating.comment != null){
-            document.getElementById("rating-comment").value = myRating.comment;
-        }
-        document.getElementById("send-rating").textContent = "zmień ocenę";
+        document.getElementById("rating-comment").value = myRating.comment ?? "";
+        document.getElementById("send-rating").textContent = "dodaj komentarz";
         document.getElementById("delete-rating").style.display = "inline-block";
     }
     else{

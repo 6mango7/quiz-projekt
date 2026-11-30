@@ -123,7 +123,7 @@
 /* używa: contact.php */
 .info-label{
     display: block;
-    font-size: 12px;
+    font-size: 16px;
     font-weight: bold;
     text-transform: uppercase;
 }
@@ -145,7 +145,9 @@
     margin: 0 6px;
 }
 
-.account__heading{
+/* napis "już grasz" to nagłówek h1, ale ma wyglądać jak zwykła naklejka */
+/* używa: login.php */
+#logged-in-title{
     font-size: 16px;
     line-height: inherit;
 }
@@ -171,7 +173,7 @@
 }
 
 /* strona 404 */
-/* używa: 404.php */
+/* używa: 404.php, a przez showPageError() z common.js: quiz.php, play.php, profile.php, editor.php */
 #not-found{
     display: grid;
     justify-items: center;
@@ -182,7 +184,7 @@
     text-align: center;
 }
 
-/* używa: 404.php */
+/* używa: 404.php, a przez showPageError() z common.js: quiz.php, play.php, profile.php, editor.php */
 #big-number{
     font-size: 100px;
     font-weight: 900;
@@ -190,6 +192,28 @@
 }
 
 /* profil */
+#profile-content:not([hidden]){
+    display: grid;
+    gap: 32px;
+}
+
+#profile-status:empty, #settings-status:empty{
+    display: none;
+}
+
+#profile-quizzes .editable-quiz{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+#profile-quizzes .editable-quiz .quiz-card{
+    align-self: stretch;
+    flex: 1;
+    height: auto;
+}
+
 /* używa: profile.php */
 #profile-head{
     display: grid;
@@ -221,12 +245,22 @@
     gap: 12px;
 }
 
+@media (max-width: 630px){
+    #profile-content #stats{
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 /* używa: profile.php, quiz.php, play.php */
 .stat{
     padding: 10px 14px;
     border: 3px solid #171717;
     border-radius: 14px;
     background-color: #fffdf8;
+}
+
+#profile-content .stat-label{
+    font-size: 16px;
 }
 
 /* używa: profile.php, quiz.php, play.php */
@@ -278,6 +312,10 @@
     background-color: transparent;
 }
 
+#last-ratings .rating-top{
+    font-size: 16px;
+}
+
 /* używa: profile.php, quiz.php (wstawia JavaScript) */
 .rating-top{
     display: grid;
@@ -310,4 +348,16 @@
 /* używa: settings.php */
 #theme-choice .button{
     margin: 0 10px 10px 0;
+}
+
+/* zielony napis "Zapisano" (pokazuje go JavaScript), wygląda jak pole błędów, tylko na zielono */
+/* używa: settings.php */
+#profile-saved, #password-saved{
+    display: none;
+    padding: 10px 16px;
+    border: 3px solid #171717;
+    border-radius: 12px;
+    background-color: #3ac57e;
+    color: #171717;
+    font-weight: bold;
 }

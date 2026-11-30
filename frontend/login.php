@@ -5,7 +5,7 @@
 ?>
         <!-- widoczne tylko dla zalogowanego, pokazuje je JavaScript -->
         <section class="card" id="logged-in">
-            <h1 class="sticker color-4 account__heading">już grasz</h1>
+            <h1 class="sticker color-4" id="logged-in-title">już grasz</h1>
             <p>Zalogowano jako <span id="my-login"></span>.</p>
             <div>
                 <a class="button yellow" href="profile.php">mój profil</a>
