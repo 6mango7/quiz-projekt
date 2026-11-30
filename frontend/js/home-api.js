@@ -1,11 +1,16 @@
-// Strona główna - KOMUNIKACJA Z BAZĄ (pobieranie quizów z API).
-// Wygląd jest w pliku home.js - stamtąd wywołujemy funkcje do rysowania.
-// Adres API i nazwy pól ustalić z backendem.
+async function loadHomeList(sort, listId, draw){
+    const result = await api("quizzes.php?sort=" + sort + "&limit=8");
+    if(result.ok){
+        draw(result.data.quizzes);
+    }
+    else{
+        showHomeError(listId);
+    }
+}
 
-// start strony: pobiera z API po kilka (np. 8) najpopularniejszych i najnowszych quizów
-// i przekazuje je do drawPopular(quizzes) i drawNew(quizzes)
-// (te same dane co na liście quizów, tylko z sortowaniem "popular" i "new")
 function loadHome(){
+    loadHomeList("popular", "popular-list", drawPopular);
+    loadHomeList("new", "new-list", drawNew);
 }
 
 loadHome();

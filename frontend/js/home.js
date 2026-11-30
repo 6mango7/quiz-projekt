@@ -13,6 +13,14 @@ function drawNew(quizzes){
     drawList("new-list", quizzes);
 }
 
+function showHomeError(listId){
+    const list = document.getElementById(listId);
+    const error = document.createElement("li");
+    error.className = "empty";
+    error.textContent = "Nie udało się wczytać quizów. Spróbuj odświeżyć stronę.";
+    list.replaceChildren(error);
+}
+
 // --- funkcje pomocnicze ---
 
 // wstawia karty do listy o podanym id,
