@@ -1,90 +1,105 @@
 <?php
-    $title = 'ustawienia';
+    $title = 'Ustawienia';
     $page = 'settings.php';
+    $script = 'settings.js';
     include 'includes/header.php';
 ?>
-        <div id="settings">
-            <h1>ustawienia konta</h1>
-            <p id="settings-status" role="status"></p>
-            <section class="card">
-                <h2 class="card-header color-1">motyw</h2>
-                <div class="account-form">
-                    <p class="muted">Kolory całej strony. Wybór zapamiętuje ta przeglądarka.</p>
-                    <div id="theme-choice">
-                        <button class="button" type="button" onclick="setTheme('light')">☀ jasny</button>
-                        <button class="button" type="button" onclick="setTheme('dark')">☾ ciemny</button>
-                    </div>
+        <div id="settings-status"></div>
+
+        <!-- ustawienia – pokazuje je js/settings.js, gdy ktoś jest zalogowany -->
+        <section class="settings" id="settings" hidden>
+            <div class="page-heading">
+                <h1>Ustawienia konta</h1>
+            </div>
+
+            <div class="card settings-card">
+                <h2>Motyw</h2>
+                <p class="muted">Kolory całej strony. Wybór zapamiętuje ta przeglądarka.</p>
+                <div class="theme-choice">
+                    <button type="button" class="theme-option" id="theme-light" aria-pressed="false">
+                        <span class="theme-preview light" aria-hidden="true"></span>
+                        <span class="theme-option-label"><?php echo svgIcon('sun', 'small'); ?> Jasny</span>
+                    </button>
+                    <button type="button" class="theme-option" id="theme-dark" aria-pressed="false">
+                        <span class="theme-preview dark" aria-hidden="true"></span>
+                        <span class="theme-option-label"><?php echo svgIcon('moon', 'small'); ?> Ciemny</span>
+                    </button>
                 </div>
-            </section>
-            <section class="card">
-                <h2 class="card-header color-2">profil</h2>
-                <form class="account-form" id="profile-form" inert>
-                    <p class="muted">E-mail widzisz tylko Ty. Opis pokazuje się na Twoim profilu.</p>
-                    <label>
-                        e-mail
-                        <input class="field" type="email" id="settings-email" autocomplete="email" required maxlength="100">
+            </div>
+
+            <div class="card settings-card">
+                <h2>Profil</h2>
+                <p class="muted">E-mail widzisz tylko Ty. Opis pokazuje się na Twoim profilu.</p>
+                <form class="form" id="profile-form">
+                    <label class="field-label">
+                        E-mail
+                        <input class="field" type="email" id="email" maxlength="100" autocomplete="email">
                     </label>
-                    <label>
-                        kilka słów o sobie
-                        <textarea class="field" id="settings-description" maxlength="200"></textarea>
+                    <label class="field-label">
+                        <span>Kilka słów o sobie (<span id="description-length">0</span>/200)</span>
+                        <textarea class="field" id="description" maxlength="200" rows="3"></textarea>
                     </label>
-                    <div id="profile-errors" role="alert"></div>
+                    <div class="error-box" id="profile-errors" role="alert" hidden></div>
+                    <p class="success-text" id="profile-message" role="status" hidden>Zapisano zmiany.</p>
                     <div>
-                        <button class="button yellow" type="submit">zapisz</button>
-                    </div>
-                    <!-- zielony napis po udanym zapisie, pokazuje go JavaScript -->
-                    <p id="profile-saved" role="status"></p>
-                </form>
-            </section>
-            <section class="card">
-                <h2 class="card-header color-4">hasło</h2>
-                <form class="account-form" id="password-form" inert>
-                    <p class="muted">Nowe hasło musi mieć co najmniej 8 znaków.</p>
-                    <label>
-                        obecne hasło
-                        <input class="field" type="password" id="current-password" autocomplete="current-password" required>
-                    </label>
-                    <label>
-                        nowe hasło
-                        <input class="field" type="password" id="new-password" autocomplete="new-password" required>
-                    </label>
-                    <label>
-                        powtórz nowe hasło
-                        <input class="field" type="password" id="repeat-password" autocomplete="new-password" required>
-                    </label>
-                    <div id="password-errors" role="alert"></div>
-                    <div>
-                        <button class="button yellow" type="submit">zmień hasło</button>
-                    </div>
-                    <!-- zielony napis po udanej zmianie hasła, pokazuje go JavaScript -->
-                    <p id="password-saved" role="status"></p>
-                </form>
-            </section>
-            <section class="card">
-                <h2 class="card-header color-3">usuń konto</h2>
-                <form class="account-form" id="delete-form" inert>
-                    <p class="muted">Razem z kontem znikną wszystkie Twoje quizy, ich rankingi i Twoje oceny. Tego nie da się cofnąć.</p>
-                    <label>
-                        hasło, żeby potwierdzić
-                        <input class="field" type="password" id="delete-password" autocomplete="current-password" required>
-                    </label>
-                    <div id="delete-errors" role="alert"></div>
-                    <div>
-                        <button class="button red" type="submit">usuń konto na zawsze</button>
+                        <button class="button primary" type="submit">Zapisz</button>
                     </div>
                 </form>
-            </section>
-        </div>
-        <dialog class="card confirm-dialog" id="delete-account-dialog" aria-labelledby="delete-account-title">
-            <form method="dialog">
-                <h2 id="delete-account-title">Usunąć konto na zawsze?</h2>
-                <button class="button" value="cancel" autofocus>anuluj</button>
-                <button class="button red" value="delete">usuń konto</button>
-            </form>
-        </dialog>
+            </div>
+
+            <div class="card settings-card">
+                <h2>Hasło</h2>
+                <p class="muted">Nowe hasło musi mieć co najmniej 8 znaków.</p>
+                <form class="form" id="password-form">
+                    <div class="field-group">
+                        <label class="field-label" for="current-password">Obecne hasło</label>
+                        <div class="password-wrap">
+                            <input class="field" type="password" name="current_password" id="current-password" autocomplete="current-password">
+                            <button class="password-toggle" type="button" aria-label="Pokaż znaki" data-password-target="current-password"><?php echo svgIcon('eye', 'small'); ?></button>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="new-password">Nowe hasło</label>
+                        <div class="password-wrap">
+                            <input class="field" type="password" name="new_password" id="new-password" autocomplete="new-password">
+                            <button class="password-toggle" type="button" aria-label="Pokaż znaki" data-password-target="new-password"><?php echo svgIcon('eye', 'small'); ?></button>
+                        </div>
+                        <div class="strength" id="settings-strength" hidden>
+                            <div class="strength-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                            <span class="strength-label"></span>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="repeat-password">Powtórz nowe hasło</label>
+                        <div class="password-wrap">
+                            <input class="field" type="password" name="repeat_password" id="repeat-password" autocomplete="new-password">
+                            <button class="password-toggle" type="button" aria-label="Pokaż znaki" data-password-target="repeat-password"><?php echo svgIcon('eye', 'small'); ?></button>
+                        </div>
+                    </div>
+                    <div class="error-box" id="password-errors" role="alert" hidden></div>
+                    <p class="success-text" id="password-message" role="status" hidden>Hasło zostało zmienione.</p>
+                    <div>
+                        <button class="button primary" type="submit">Zmień hasło</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card settings-card danger-zone">
+                <h2>Usuń konto</h2>
+                <p class="muted">Razem z kontem znikną wszystkie Twoje quizy, ich rankingi i Twoje oceny. Tego nie da się cofnąć.</p>
+                <form class="form" id="delete-form">
+                    <div class="field-group">
+                        <label class="field-label" for="delete-password">Hasło, żeby potwierdzić</label>
+                        <div class="password-wrap">
+                            <input class="field" type="password" id="delete-password" autocomplete="current-password">
+                            <button class="password-toggle" type="button" aria-label="Pokaż znaki" data-password-target="delete-password"><?php echo svgIcon('eye', 'small'); ?></button>
+                        </div>
+                    </div>
+                    <div class="error-box" id="delete-errors" role="alert" hidden></div>
+                    <div>
+                        <button class="button danger" type="submit">Usuń konto na zawsze</button>
+                    </div>
+                </form>
+            </div>
+        </section>
 <?php include 'includes/footer.php'; ?>
-    <!-- najpierw wygląd, potem komunikacja z bazą -->
-    <script src="js/settings.js"></script>
-    <script src="js/settings-api.js" defer></script>
-</body>
-</html>
