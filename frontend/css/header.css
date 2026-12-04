@@ -1,188 +1,412 @@
-/* nagłówek i stopka */
-/* używa: wszystkie strony */
-header{
-    display: grid;
-    grid-template-columns: auto 1fr auto auto;
-    grid-template-areas: "logo menu theme login";
-    align-items: center;
-    gap: 10px 14px;
-    padding: 10px 14px;
+/* ============================================================
+   NAGŁÓWEK I STOPKA
+   ============================================================ */
+
+/* pasek na całą szerokość z delikatnym oddzieleniem i lekkim rozmyciem tła */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
 }
 
-/* używa: wszystkie strony */
-#logo{
-    grid-area: logo;
-    font-size: 26px;
-    font-weight: 900;
-    text-transform: uppercase;
-    text-decoration: none;
+.dark .site-header {
+  background: rgba(46, 56, 86, 0.92);
 }
 
-/* używa: wszystkie strony */
-#logo img{
-    width: 40px;
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+  padding: 0 24px;
 }
 
-#mobile-menu, .header-icon{
+/* logo: znak SVG + napis, wysokość 40px dla równego środka w pionie */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  color: var(--primary);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.logo-mark {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+
+.dark .logo {
+  color: #ffffff;
+}
+
+.logo:hover {
+  text-decoration: none;
+}
+
+/* ---------- menu: Start, Quizy ---------- */
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  height: 64px;
+}
+
+.main-nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 12px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.main-nav a:hover {
+  text-decoration: none;
+  color: var(--primary);
+}
+
+/* link otwartej strony ma klasę "active" (dopisuje ją includes/header.php) –
+   pod spodem niebieski pasek */
+.main-nav a.active::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  background: var(--primary);
+}
+
+/* "Stwórz quiz" w menu jest tylko na telefonie (na komputerze jest po prawej) */
+.main-nav a.nav-create {
+  display: none;
+}
+
+/* ---------- wyszukiwarka w nagłówku ---------- */
+
+.header-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  max-width: 560px;
+  height: 40px;
+  padding: 0 12px;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, opacity 0.2s, transform 0.2s;
+}
+
+/* na stronie głównej znika, dopóki widać główną wyszukiwarkę w Hero */
+.header-search.header-search-home {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+}
+
+.header-search.header-search-home.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* po kliknięciu w pole: niebieska ramka i białe tło */
+.header-search:focus-within {
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(66, 85, 255, 0.14);
+}
+
+.header-search > span {
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.header-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.header-search input:focus {
+  outline: none;
+}
+
+.header-search input::placeholder {
+  color: var(--muted);
+}
+
+/* ---------- prawa strona: motyw, "Stwórz quiz", konto ---------- */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+/* "+ Stwórz quiz" – niebieski tekst z ikoną */
+.create-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 200px;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.create-link:hover {
+  background: var(--primary-soft);
+  text-decoration: none;
+}
+
+.dark .create-link {
+  color: var(--accent-line);
+}
+
+/* przycisk ☰ widać tylko na telefonie */
+.menu-toggle {
+  display: none;
+}
+
+/* ---------- menu konta ---------- */
+
+.account-menu {
+  position: relative;
+}
+
+.account-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 2px 12px 2px 2px;
+  border: 2px solid var(--border);
+  border-radius: 200px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.account-button .avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.account-button:hover {
+  background: var(--surface-2);
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 8px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  box-shadow: var(--shadow-big);
+  animation: dropdown-in 0.14s ease-out;
+}
+
+.dropdown-title {
+  margin: 0 0 6px;
+  padding: 8px 12px;
+  border-bottom: 2px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.dropdown a,
+.dropdown button {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dropdown a:hover,
+.dropdown button:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.dropdown button {
+  color: var(--danger);
+}
+
+/* ---------- stopka ---------- */
+
+.site-footer {
+  padding: 48px 24px;
+  border-top: 2px solid var(--border);
+  background: var(--surface);
+}
+
+.footer-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.footer-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 96px;
+}
+
+.footer-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-column h2 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.footer-column a {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.footer-column a:hover {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+/* linia i napis z rokiem na samym dole */
+.footer-bottom {
+  margin: 32px 0 0;
+  padding-top: 24px;
+  border-top: 2px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- telefon i mały tablet ---------- */
+
+@media (max-width: 900px) {
+  .header-inner {
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  /* menu chowa się i wysuwa pod nagłówkiem po kliknięciu ☰ */
+  .main-nav {
     display: none;
-}
-
-#mobile-menu{
-    grid-area: burger;
-}
-
-/* używa: wszystkie strony */
-#menu{
-    grid-area: menu;
-    display: grid;
-    grid-auto-flow: column;
-    justify-content: start;
-    gap: 4px;
-    overflow-x: auto;
-}
-
-/* używa: wszystkie strony */
-#menu a{
-    padding: 7px 12px;
-    border: 2px solid transparent;
-    border-radius: 11px;
-    font-weight: bold;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-/* używa: wszystkie strony */
-#menu a:hover{
-    border-color: #171717;
-}
-
-/* używa: wszystkie strony */
-#menu .active{
-    background-color: #171717;
-    color: #fffdf8;
-}
-
-/* używa: wszystkie strony */
-#theme-button{
-    grid-area: theme;
-}
-
-/* miejsce na "zaloguj się" albo menu konta */
-/* używa: wszystkie strony */
-#account{
-    grid-area: login;
-    position: relative;
-}
-
-/* przycisk na całą szerokość miejsca w nagłówku (ważne na telefonie) */
-/* używa: wszystkie strony */
-#login-button{
-    display: block;
-}
-
-/* menu konta, widoczne dopiero po zalogowaniu (pokazuje je JavaScript) */
-/* używa: wszystkie strony */
-#account-menu{
-    display: none;
-}
-
-/* przycisk z loginem, który otwiera menu */
-/* używa: wszystkie strony */
-#account-menu summary{
-    display: grid;
-    grid-auto-flow: column;
-    align-items: center;
-    gap: 8px;
-    list-style: none;
-    text-transform: none;
-}
-
-/* używa: wszystkie strony */
-#account-menu summary::-webkit-details-marker{
-    display: none;
-}
-
-/* kwadrat z pierwszą literą loginu */
-/* używa: wszystkie strony */
-#account-avatar{
-    display: inline-block;
-    width: 26px;
-    height: 26px;
-    border: 2px solid #171717;
-    border-radius: 7px;
-    background-color: #ffd23f;
-    color: #171717;
-    line-height: 22px;
-    text-align: center;
-}
-
-/* rozwijana lista pod przyciskiem */
-/* używa: wszystkie strony */
-#account-dropdown{
-    display: grid;
     position: absolute;
-    top: 52px;
+    top: 64px;
+    left: 0;
     right: 0;
-    z-index: 10;
-    min-width: 190px;
-    padding: 8px;
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 16px 16px;
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+  }
+
+  .main-nav.open {
+    display: flex;
+  }
+
+  .main-nav a {
+    height: 48px;
+    border-radius: var(--radius);
+  }
+
+  .main-nav a.active::after {
+    left: 0;
+    right: auto;
+    top: 12px;
+    bottom: 12px;
+    width: 3px;
+    height: auto;
+  }
+
+  .main-nav a.nav-create {
+    display: flex;
+  }
+
+  .create-link {
+    display: none;
+  }
+
+  .account-login {
+    display: none;
+  }
+
+  .account-button {
+    padding: 2px 8px 2px 2px;
+  }
 }
 
-/* używa: wszystkie strony */
-#account-dropdown a, #account-dropdown button{
-    padding: 8px 12px;
-    border: none;
-    border-radius: 10px;
-    background-color: transparent;
-    color: inherit;
-    font-family: Archivo, Arial, sans-serif;
-    font-size: 16px;
-    font-weight: bold;
-    text-align: left;
-    text-decoration: none;
-    cursor: pointer;
+/* na telefonie wyszukiwarka z nagłówka znika (jest w treści strony głównej i listy quizów) */
+@media (max-width: 640px) {
+  .header-search {
+    display: none;
+  }
 }
 
-/* używa: wszystkie strony */
-#account-dropdown a:hover, #account-dropdown button:hover{
-    background-color: #fbf2e2;
-}
+@media (max-width: 360px) {
+  .logo {
+    font-size: 20px;
+  }
 
-/* komunikat o błędzie konta, np. gdy nie da się sprawdzić logowania (wpisuje go header-api.js) */
-/* używa: wszystkie strony */
-#account-message{
-    grid-column: 1 / -1;
-}
-
-/* pusty komunikat nie zajmuje miejsca w nagłówku, ale zostaje na stronie dla czytników ekranu */
-/* używa: wszystkie strony */
-#account-message:empty{
-    position: absolute;
-}
-
-/* używa: wszystkie strony */
-footer{
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 12px 24px;
-}
-
-/* używa: wszystkie strony */
-footer nav{
-    display: grid;
-    grid-auto-flow: column;
-    justify-content: start;
-    gap: 18px;
-}
-
-/* używa: wszystkie strony */
-footer a{
-    font-weight: bold;
-    text-decoration: none;
-}
-
-/* używa: wszystkie strony */
-footer a:hover{
-    text-decoration: underline;
+  .header-actions .button.small {
+    padding: 10px 12px;
+  }
 }
