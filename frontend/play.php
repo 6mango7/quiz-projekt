@@ -1,71 +1,106 @@
 <?php
-    $title = 'gra';
+    $title = 'Gra';
     $page = 'play.php';
+    $script = 'play.js';
     include 'includes/header.php';
 ?>
-        <p id="game-error" role="alert"></p>
-        <section id="game" hidden>
-            <div id="game-top">
-                <span class="sticker" id="round">start</span>
-                <span class="bold" id="duel-number"></span>
-                <a class="muted" id="game-title" href="quizzes.php">quizy</a>
-                <span class="badge" id="counter"></span>
+        <!-- "Losuję opcje..." albo błąd -->
+        <div id="game-status"></div>
+
+        <!-- plansza gry – pokazuje ją js/play.js po wczytaniu opcji -->
+        <section class="game" id="game" hidden>
+            <div class="game-top">
+                <a href="/quizzes.php" class="game-title" id="game-title"></a>
+                <div class="game-round">
+                    <span class="chip" id="round-name"></span>
+                    <span class="muted" id="duel-text"></span>
+                </div>
             </div>
-            <!-- pasek postępu, szerokość ustawia JavaScript -->
-            <div class="bar" id="game-bar"><span class="bar-fill" id="progress"></span></div>
-            <!-- plansza: dwie opcje, obrazki i nazwy wpisuje JavaScript -->
-            <div id="board">
-                <button class="tile" type="button" id="tile-left" onclick="choose('left')">
+
+            <!-- cienki pasek postępu, szerokość ustawia js/play.js -->
+            <div class="progress" aria-hidden="true">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+
+            <h1 class="game-question" id="game-question">Co wybierasz?</h1>
+            <p class="round-banner" id="round-banner" aria-live="polite" hidden></p>
+
+            <!-- dwa kafelki: obrazki i nazwy wpisuje js/play.js -->
+            <div class="board">
+                <button class="tile" type="button" id="tile-left">
                     <span id="left-image"></span>
-                    <span class="tile-name" id="left-name">lewa opcja</span>
+                    <span class="tile-name" id="left-name"></span>
+                    <span class="tile-key" aria-hidden="true">←</span>
                 </button>
-                <span id="or-sign">czy?</span>
-                <button class="tile" type="button" id="tile-right" onclick="choose('right')">
+                <span class="board-versus">czy</span>
+                <button class="tile" type="button" id="tile-right">
                     <span id="right-image"></span>
-                    <span class="tile-name" id="right-name">prawa opcja</span>
+                    <span class="tile-name" id="right-name"></span>
+                    <span class="tile-key" aria-hidden="true">→</span>
                 </button>
             </div>
-            <p class="muted" id="hint">kliknij lepszą opcję albo użyj strzałek <kbd>←</kbd> <kbd>→</kbd></p>
+
+            <!-- licznik "1 / 15" z okrągłymi przyciskami ← → po bokach (działają jak strzałki na klawiaturze) -->
+            <div class="game-controls">
+                <button class="icon-button" type="button" id="arrow-left" aria-label="Wybierz lewą opcję"><?php echo svgIcon('arrow-left'); ?></button>
+                <span class="game-counter" id="counter"></span>
+                <button class="icon-button" type="button" id="arrow-right" aria-label="Wybierz prawą opcję"><?php echo svgIcon('arrow-right'); ?></button>
+            </div>
+
+            <div class="game-undo-wrap">
+                <button class="button ghost small" type="button" id="undo-button" hidden><?php echo svgIcon('undo', 'small'); ?> Cofnij ostatni wybór</button>
+            </div>
+
+            <p class="muted center keyboard-hint">
+                Kliknij kafelek albo użyj strzałek <kbd>←</kbd> <kbd>→</kbd> na klawiaturze (<kbd>Ctrl</kbd>+<kbd>Z</kbd> cofa).
+            </p>
         </section>
-        <!-- podsumowanie po finale, pokazuje je JavaScript -->
-        <section id="game-summary">
-            <div id="result">
-                <div class="card" id="champion-card">
-                    <span class="sticker">mistrz</span>
+
+        <!-- podsumowanie po finale – pokazuje je js/play.js -->
+        <section class="summary" id="summary" hidden>
+            <div class="summary-card">
+                <span class="champion-badge" aria-hidden="true"><?php echo svgIcon('trophy'); ?></span>
+                <p class="eyebrow">TWÓJ ZWYCIĘZCA</p>
+                <div class="champion-showcase">
                     <span id="champion-image"></span>
-                    <span id="champion-name"></span>
                 </div>
-                <div id="result-right">
-                    <h1 id="result-heading" tabindex="-1">podsumowanie</h1>
-                    <div id="stats">
-                        <div class="stat">
-                            <span class="stat-label">czas gry</span>
-                            <span class="stat-value" id="time">-</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-label">pojedynki</span>
-                            <span class="stat-value" id="duel-count">-</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-label">na wybór</span>
-                            <span class="stat-value" id="per-choice">-</span>
-                        </div>
+                <h1 id="champion-name"></h1>
+                <p class="muted" id="summary-title"></p>
+
+                <!-- wynik zapisany w bazie -->
+                <p class="muted" id="saved-result">Zapisuję wynik...</p>
+
+                <div class="stat-row">
+                    <div class="stat">
+                        <span class="stat-value" id="time">–</span>
+                        <span class="stat-label">czas gry</span>
                     </div>
-                    <p id="summary" role="status"></p>
-                    <h3>droga do zwycięstwa</h3>
-                    <!-- pokonani przeciwnicy mistrza, wstawia je JavaScript -->
-                    <ol id="path"></ol>
-                    <div id="result-buttons">
-                        <a class="button yellow" id="play-again" href="play.php">zagraj jeszcze raz</a>
-                        <a class="button" id="quiz-link" href="quizzes.php">ranking i oceny quizu</a>
+                    <div class="stat">
+                        <span class="stat-value" id="duel-count">–</span>
+                        <span class="stat-label">wyborów</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value" id="per-choice">–</span>
+                        <span class="stat-label">na wybór</span>
                     </div>
                 </div>
+
+                <div class="form-buttons center">
+                    <a href="/quizzes.php" class="button primary large" id="play-again"><?php echo svgIcon('refresh', 'small'); ?> Zagraj jeszcze raz</a>
+                    <a href="/quizzes.php" class="button secondary large" id="quiz-link">Ranking i oceny</a>
+                    <button type="button" class="button ghost large" id="share-result"><?php echo svgIcon('share', 'small'); ?> Udostępnij wynik</button>
+                </div>
+            </div>
+
+            <div class="card path-card">
+                <div class="path-card-top">
+                    <div>
+                        <h2>Droga do zwycięstwa</h2>
+                        <p class="muted">Opcje, które przegrały z Twoim zwycięzcą:</p>
+                    </div>
+                    <button type="button" class="button secondary small" id="bracket-button"><?php echo svgIcon('bracket', 'small'); ?> Drabinka</button>
+                </div>
+                <ol class="path" id="path"></ol>
             </div>
         </section>
 <?php include 'includes/footer.php'; ?>
-    <!-- najpierw wygląd i przebieg gry, potem komunikacja z bazą -->
-    <script src="js/common.js"></script>
-    <script src="js/play.js"></script>
-    <script src="js/play-api.js" defer></script>
-</body>
-</html>

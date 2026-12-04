@@ -1,186 +1,523 @@
-/* gra */
-/* używa: play.php */
-#game:not([hidden]){
-    display: grid;
-    gap: 18px;
+/* ============================================================
+   GRA: plansza z dwoma kafelkami (jak fiszki) i podsumowanie
+   ============================================================ */
+
+.game {
+  max-width: 900px;
+  margin: 0 auto;
 }
 
-#game-error:empty, #summary:empty{
-    display: none;
+.game-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 16px;
 }
 
-#game-summary .stat-label{
-    font-size: 16px;
+.game-title {
+  color: var(--text);
+  font-weight: 600;
 }
 
-/* używa: play.php */
-#game-top{
-    display: grid;
-    grid-template-columns: auto auto 1fr auto;
-    align-items: center;
-    gap: 14px;
+.game-round {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
 }
 
-/* używa: play.php */
-#game-title{
-    overflow-wrap: anywhere;
+/* pasek postępu z gradientem */
+.progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 200px;
+  background: var(--border);
 }
 
-/* używa: play.php */
-#progress{
-    width: 0%;
+.progress-fill {
+  height: 100%;
+  border-radius: 200px;
+  background: linear-gradient(90deg, var(--primary) 0%, #6c7bff 100%);
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* używa: play.php */
-#board{
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 20px;
+.game-question {
+  margin: 32px 0 24px;
+  text-align: center;
 }
 
-/* kafelek z opcją do wyboru */
-/* używa: play.php */
-.tile{
-    display: grid;
-    justify-items: center;
-    gap: 14px;
-    min-height: 280px;
-    padding: 26px 18px;
-    border: 3px solid #171717;
-    border-radius: 20px;
-    background-color: #fffdf8;
-    color: #171717;
-    font-family: Archivo, Arial, sans-serif;
-    box-shadow: 6px 6px 0 #171717;
-    cursor: pointer;
+/* krótki baner zapowiadający nową rundę (np. Półfinał / Wielki finał) */
+@keyframes banner-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.95);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
 }
 
-/* używa: play.php */
-.tile:hover{
-    transform: translate(-2px, -2px);
+.round-banner {
+  width: fit-content;
+  margin: -12px auto 20px;
+  padding: 6px 16px;
+  border-radius: 200px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
 }
 
-/* wybrana opcja (klasę dodaje JavaScript) */
-/* używa: play.php (wstawia JavaScript) */
-.tile.chosen{
-    background-color: #ffd23f;
+.dark .round-banner {
+  color: #ffffff;
 }
 
-/* odrzucona opcja (klasę dodaje JavaScript) */
-/* używa: play.php (wstawia JavaScript) */
-.tile.rejected{
-    opacity: 0.4;
+.round-banner.show {
+  animation: banner-pop 1.8s ease-out forwards;
 }
 
-/* duży obrazek opcji na kafelku */
-/* używa: play.php (wstawia JavaScript) */
-.tile .image{
-    width: 160px;
-    height: 160px;
-    border-radius: 18px;
+.game-undo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
 }
 
-/* używa: play.php (wstawia JavaScript) */
-.tile .letters{
-    font-size: 60px;
-    line-height: 156px;
+.board {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
 }
 
-/* używa: play.php */
-.tile-name{
-    font-size: 22px;
-    font-weight: 900;
-    text-transform: uppercase;
-    overflow-wrap: anywhere;
+.board-versus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
 }
 
-/* używa: play.php */
-#hint{
-    text-align: center;
+@keyframes tile-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-/* używa: play.php */
-kbd{
-    padding: 1px 6px;
-    border: 2px solid #171717;
-    border-radius: 6px;
-    font-family: Archivo, Arial, sans-serif;
-    font-weight: bold;
+/* jeden kafelek – cały jest przyciskiem */
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 340px;
+  padding: 32px 20px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  box-shadow: var(--shadow-big);
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s, opacity 0.2s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s, filter 0.2s;
 }
 
-/* używa: play.php */
-#game-summary{
-    display: none;
+.tile.tile-enter {
+  animation: tile-enter 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* używa: play.php */
-#result{
-    display: grid;
-    grid-template-columns: 280px 1fr;
-    align-items: start;
-    gap: 28px;
+.tile:hover {
+  border-color: var(--accent-line);
+  transform: translateY(-4px);
+  box-shadow: 0 14px 36px rgba(66, 85, 255, 0.14);
 }
 
-/* używa: play.php */
-#champion-card{
-    display: grid;
-    justify-items: center;
-    gap: 14px;
-    padding: 26px;
-    text-align: center;
+.tile:active {
+  transform: translateY(-1px) scale(0.98);
 }
 
-/* używa: play.php (wstawia JavaScript) */
-#champion-image .image{
-    width: 180px;
-    height: 180px;
-    border-radius: 18px;
+.tile-name {
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
-/* używa: play.php (wstawia JavaScript) */
-#champion-image .letters{
-    font-size: 66px;
-    line-height: 176px;
+/* podpowiedź klawisza w rogu kafelka */
+.tile-key {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
 }
 
-/* używa: play.php */
-#champion-name{
-    font-size: 28px;
-    font-weight: 900;
-    text-transform: uppercase;
-    overflow-wrap: anywhere;
+/* wybrany kafelek – rośnie i świeci, odrzucony – blednie i kurczy się */
+.tile.chosen {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  transform: scale(1.03);
+  box-shadow: 0 14px 34px rgba(66, 85, 255, 0.24);
 }
 
-/* używa: play.php */
-#result-right{
-    display: grid;
-    gap: 16px;
+.tile.rejected {
+  opacity: 0.36;
+  transform: scale(0.95);
+  filter: grayscale(0.35);
 }
 
-/* używa: play.php */
-#path{
-    display: grid;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+/* licznik "1 / 15" z przyciskami ← → po bokach */
+.game-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 32px;
 }
 
-/* pokonany przeciwnik mistrza (wstawia JavaScript) */
-/* używa: play.php */
-#path li{
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
+.game-counter {
+  min-width: 64px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.keyboard-hint {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+/* ---------- podsumowanie ---------- */
+
+.summary {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: start;
+  gap: 24px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+@keyframes champion-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.summary-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 36px 24px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  box-shadow: var(--shadow-big);
+  text-align: center;
+  animation: champion-pop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.champion-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--warning-soft);
+  color: #b77900;
+}
+
+.dark .champion-badge {
+  color: var(--star);
+}
+
+.champion-showcase {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  margin: 4px 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 205, 31, 0.24) 0%, rgba(66, 85, 255, 0.08) 52%, transparent 72%);
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(-10vh) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(105vh) rotate(540deg);
+  }
+}
+
+.confetti-box {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  width: 10px;
+  height: 6px;
+  border-radius: 2px;
+  animation: confetti-fall 2.2s ease-in forwards;
+}
+
+.summary-card h1 {
+  margin: 8px 0 0;
+}
+
+.summary-card .stat-row {
+  justify-content: center;
+  margin: 12px 0 20px;
+}
+
+.saved-result {
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background: var(--primary-soft);
+  color: var(--text);
+}
+
+.path-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.path-card h2 {
+  margin-bottom: 4px;
+}
+
+/* pionowa oś czasu drogi do zwycięstwa */
+.path {
+  position: relative;
+  margin-top: 16px;
+  padding-left: 20px;
+}
+
+.path::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 16px;
+  bottom: 16px;
+  width: 2px;
+  background: var(--border);
+}
+
+.path li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 2px solid var(--border);
+}
+
+.path li::before {
+  content: '';
+  position: absolute;
+  left: -19px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.path li:last-child {
+  border-bottom: 0;
+}
+
+.path li:last-child::before {
+  background: var(--star);
+  border-color: var(--star);
+}
+
+.path-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+/* ---------- drabinka turniejowa w modalu ---------- */
+
+.bracket {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  padding: 4px 2px 12px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.bracket-round {
+  display: flex;
+  flex-direction: column;
+  min-width: 186px;
+  flex: 1 0 186px;
+}
+
+.bracket-round-title {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.bracket-matches {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 12px;
+  flex: 1;
+}
+
+.bracket-match {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.bracket-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.bracket-entry + .bracket-entry {
+  border-top: 1px solid var(--border);
+}
+
+.bracket-entry.winner {
+  background: var(--surface);
+  font-weight: 700;
+  border-left: 3px solid var(--primary);
+}
+
+.bracket-entry.loser {
+  color: var(--muted);
+  opacity: 0.72;
+}
+
+.bracket-entry .option-image.small {
+  width: 24px;
+  height: 24px;
+}
+
+.bracket-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bracket-champion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px;
+  border: 2px solid var(--star);
+  border-radius: var(--radius-large);
+  background: linear-gradient(135deg, var(--warning-soft) 0%, var(--surface) 100%);
+  text-align: center;
+}
+
+.bracket-champion-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+@media (max-width: 800px) {
+  .summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .board {
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
-    padding: 8px 12px;
-    border: 2px dashed #171717;
-    border-radius: 12px;
-    font-weight: bold;
-}
+  }
 
-/* używa: play.php */
-#result-buttons .button{
-    margin: 0 10px 10px 0;
+  /* na telefonie "czy" znika, a kafelki stoją obok siebie */
+  .board-versus {
+    display: none;
+  }
+
+  .tile {
+    min-height: 220px;
+    padding: 20px 8px;
+    gap: 10px;
+  }
+
+  .tile-name {
+    font-size: 16px;
+  }
+
+  .tile-key,
+  .keyboard-hint {
+    display: none;
+  }
+
+  .game-question {
+    margin: 20px 0 16px;
+  }
+
+  .game-controls {
+    margin-top: 20px;
+  }
 }
