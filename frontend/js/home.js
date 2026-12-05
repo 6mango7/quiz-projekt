@@ -1,53 +1,64 @@
-// Strona główna - WYGLĄD (karty popularnych i nowych quizów).
-// Komunikacja z bazą jest w pliku home-api.js.
-// Karty quizów rysuje makeCard() z pliku common.js.
+// Strona główna (index.php): kategorie, popularne i nowe quizy.
+// Dane: categories.php i quizzes.php (dwa razy – sort=popular i sort=new).
 
-// wstawia karty najpopularniejszych quizów, wywołuje ją loadHome()
-// quizzes to tablica quizów - jeden quiz jest opisany w common.js
-function drawPopular(quizzes){
-    drawList("popular-list", quizzes);
+let loadedHomeQuizzes = [];
+
+// startPage wywołuje header.js, gdy już wie, kto jest zalogowany
+function startPage(user) {
+    loadCategories();
+    loadHome();
 }
 
-// wstawia karty najnowszych quizów, wywołuje ją loadHome()
-function drawNew(quizzes){
-    drawList("new-list", quizzes);
+const randomHomeButton = document.getElementById('random-quiz');
+if (randomHomeButton) {
+    randomHomeButton.onclick = function () {
+        openRandomQuiz(randomHomeButton, loadedHomeQuizzes);
+    };
 }
 
-// zamiast kart pokazuje napis, że nie udało się wczytać quizów,
-// wywołuje ją home-api.js, gdy API zwróci błąd
-function showHomeError(listId){
-    let list = document.getElementById(listId);
-    list.innerHTML = "";
+// Wczytuje kategorie i wstawia je jako niebieskie przyciski z linkami do listy quizów.
+// categories z API to np. [{ id: 1, name: "jedzenie" }, { id: 2, name: "zwierzęta" }]
+async function loadCategories() {
+    const result = await api('categories.php');
+    if (!result.ok) {
+        return; // bez kategorii strona też działa
+    }
 
-    let error = document.createElement("li");
-    error.className = "empty";
-    error.textContent = "Nie udało się wczytać quizów. Spróbuj odświeżyć stronę.";
-    list.appendChild(error);
+    const box = document.getElementById('categories');
+    box.innerHTML = '';
+
+    for (let i = 0; i < result.data.length; i++) {
+        const category = result.data[i];
+        box.appendChild(makeLink('/quizzes.php?category=' + category.id, category.name, 'button secondary small'));
+    }
+
+    document.getElementById('categories-section').hidden = false;
 }
 
-// --- funkcje pomocnicze ---
+// Wczytuje popularne (6) i nowe (3) quizy i rysuje ich karty.
+async function loadHome() {
+    const status = document.getElementById('home-status');
+    status.innerHTML = '';
+    const skeletonWrap = makeElement('section', 'section');
+    skeletonWrap.appendChild(makeQuizSkeleton(6));
+    status.appendChild(skeletonWrap);
 
-// wstawia karty do listy o podanym id,
-// a gdy quizów nie ma, pokazuje zaproszenie do stworzenia pierwszego
-function drawList(listId, quizzes){
-    let list = document.getElementById(listId);
-    list.innerHTML = "";
+    const popularResult = await api('quizzes.php?sort=popular&limit=6');
+    const newResult = await api('quizzes.php?sort=new&limit=3');
 
-    if(quizzes.length == 0){
-        let empty = document.createElement("li");
-        empty.className = "empty";
-        empty.appendChild(document.createTextNode("Nie ma jeszcze żadnych quizów. "));
+    status.innerHTML = '';
 
-        let link = document.createElement("a");
-        link.href = "editor.php";
-        link.textContent = "Stwórz pierwszy!";
-        empty.appendChild(link);
-
-        list.appendChild(empty);
+    if (!popularResult.ok || !newResult.ok) {
+        status.appendChild(makeRetry('Nie udało się wczytać quizów. Sprawdź, czy backend działa.', loadHome));
         return;
     }
 
-    for(let i = 0; i < quizzes.length; i++){
-        list.appendChild(makeCard(quizzes[i]));
-    }
+    loadedHomeQuizzes = popularResult.data.quizzes.concat(newResult.data.quizzes);
+
+    drawQuizGrid(document.getElementById('popular'), popularResult.data.quizzes, false,
+        'Nie ma jeszcze żadnych quizów.', 'Stwórz pierwszy!', '/editor.php');
+    drawQuizGrid(document.getElementById('newest'), newResult.data.quizzes, false,
+        'Nie ma jeszcze żadnych quizów.', 'Stwórz pierwszy!', '/editor.php');
+
+    document.getElementById('home-lists').hidden = false;
 }

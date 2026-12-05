@@ -1,363 +1,379 @@
-/* o autorach */
-/* używa: authors.php */
-#about{
-    display: grid;
-    justify-items: start;
-    gap: 18px;
-    padding: 34px 36px;
-    background-color: #ff8cc6;
-    color: #171717;
+/* ============================================================
+   POZOSTAŁE STRONY: logowanie, profil, ustawienia, kontakt,
+   o autorach, strona 404
+   ============================================================ */
+
+/* ---------- logowanie i rejestracja ---------- */
+
+.auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 920px;
+  margin: 0 auto;
 }
 
-/* używa: authors.php */
-#about h1{
-    font-size: 54px;
+.auth-card {
+  padding: 32px;
 }
 
-/* używa: authors.php */
-#about p{
-    max-width: 560px;
-    font-size: 18px;
+/* karty z formularzami są większe – bardziej zaokrąglone rogi */
+.auth-card,
+.settings-card,
+.contact-card,
+.contact-info {
+  border-radius: var(--radius-large);
 }
 
-/* używa: authors.php */
-#authors{
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 24px;
-    margin: 20px 0 0;
-    padding: 0;
-    list-style: none;
+/* ---------- profil ---------- */
+
+.profile-head-card {
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-large);
 }
 
-/* używa: authors.php */
-.author{
-    display: grid;
-    justify-items: center;
-    gap: 12px;
-    padding: 28px 22px;
-    text-align: center;
+.profile-banner {
+  height: 84px;
+  background: linear-gradient(135deg, #4255ff 0%, #6d7cff 100%);
 }
 
-/* używa: authors.php, profile.php */
-.avatar{
-    display: grid;
-    place-items: center;
-    width: 84px;
-    height: 84px;
-    border: 3px solid #171717;
-    border-radius: 18px;
-    color: #171717;
-    font-size: 42px;
-    font-weight: 900;
-    box-shadow: 4px 4px 0 #171717;
+.banner-c0 { background: linear-gradient(135deg, #4255ff 0%, #7483ff 100%); }
+.banner-c1 { background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); }
+.banner-c2 { background: linear-gradient(135deg, #0d9488 0%, #2dd4bf 100%); }
+.banner-c3 { background: linear-gradient(135deg, #e11d48 0%, #fb7185 100%); }
+.banner-c4 { background: linear-gradient(135deg, #d97706 0%, #fbbf24 100%); }
+.banner-c5 { background: linear-gradient(135deg, #2563eb 0%, #60a5fa 100%); }
+.banner-c6 { background: linear-gradient(135deg, #16a34a 0%, #4ade80 100%); }
+.banner-c7 { background: linear-gradient(135deg, #db2777 0%, #f472b6 100%); }
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px 24px 24px;
 }
 
-/* używa: authors.php */
-#chips{
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-    gap: 8px;
-    margin: 20px 0 0;
-    padding: 0;
-    list-style: none;
+.profile-head .avatar.large {
+  margin-top: -52px;
+  border: 4px solid var(--surface);
+  box-shadow: 0 4px 12px rgba(10, 9, 45, 0.14);
 }
 
-/* używa: authors.php */
-#chips li{
-    padding: 5px 14px;
-    border: 2px solid #171717;
-    border-radius: 20px;
-    background-color: #fffdf8;
-    font-weight: bold;
-    text-align: center;
+.profile-text {
+  flex: 1;
+  min-width: 200px;
 }
 
-/* kontakt */
-/* używa: contact.php */
-#contact-columns{
-    display: grid;
-    grid-template-columns: 3fr 2fr;
-    align-items: start;
-    gap: 28px;
+.profile-text h1 {
+  margin-bottom: 4px;
 }
 
-/* używa: contact.php, login.php, settings.php */
-.card-header{
-    padding: 12px 20px;
-    border-bottom: 3px solid #171717;
-    border-radius: 15px 15px 0 0;
-    color: #171717;
-    font-size: 24px;
+.profile-text p {
+  margin: 4px 0 0;
 }
 
-/* używa: contact.php */
-#contact{
-    display: grid;
-    gap: 16px;
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.stat-cards .stat {
+  gap: 4px;
+  padding: 18px 20px;
+}
+
+.stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 6px;
+  border-radius: var(--radius);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.dark .stat-icon {
+  color: var(--accent-line);
+}
+
+.profile-ratings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-ratings .card {
+  padding: 16px 20px;
+}
+
+/* ---------- ustawienia ---------- */
+
+.settings {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.settings-card {
+  margin-bottom: 20px;
+}
+
+.settings-card > h2 {
+  margin-bottom: 4px;
+}
+
+.theme-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.theme-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 10px 12px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.theme-option:hover {
+  border-color: var(--accent-line);
+  transform: translateY(-2px);
+}
+
+.theme-option.selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(66, 85, 255, 0.14);
+}
+
+.theme-option-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* mały podgląd motywu: nagłówek + dwie mini karty w środku */
+.theme-preview {
+  position: relative;
+  display: block;
+  width: 150px;
+  height: 84px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 2px solid var(--border);
+}
+
+.theme-preview::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  height: 36px;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.theme-preview.light {
+  background: linear-gradient(#ffffff 0 24%, #edeff4 24% 26%, #f6f7fb 26%);
+}
+
+.theme-preview.light::after {
+  background: #ffffff;
+  border: 1px solid #edeff4;
+}
+
+.theme-preview.dark {
+  background: linear-gradient(#2e3856 0 24%, #3c4772 24% 26%, #0a092d 26%);
+}
+
+.theme-preview.dark::after {
+  background: #2e3856;
+  border: 1px solid #3c4772;
+}
+
+.danger-zone {
+  border-color: var(--danger-soft);
+}
+
+.danger-zone h2 {
+  color: var(--danger);
+}
+
+/* ---------- kontakt ---------- */
+
+.contact {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  align-items: start;
+  gap: 24px;
+}
+
+.contact-info ul {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 16px 0 20px;
+}
+
+.contact-info li {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.contact-info li > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.dark .contact-icon {
+  color: var(--accent-line);
+}
+
+.contact-info li .muted {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---------- o autorach ---------- */
+
+.about {
+  padding: 40px;
+}
+
+.about p {
+  max-width: 680px;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.authors {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.author {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.author h3,
+.author p {
+  margin: 0;
+}
+
+/* ---------- strona 404 i podobne komunikaty ---------- */
+
+.message-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 520px;
+  margin: 40px auto;
+  text-align: center;
+}
+
+.message-tiles {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+@keyframes tile-float {
+  0%, 100% {
+    transform: translateY(0) rotate(var(--tilt, 0deg));
+  }
+  50% {
+    transform: translateY(-6px) rotate(var(--tilt, 0deg));
+  }
+}
+
+.message-tiles > span:not(.versus) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 96px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 32px;
+  font-weight: 700;
+  box-shadow: var(--shadow-big);
+}
+
+.message-tiles > span:first-child:not(:last-child) {
+  --tilt: -7deg;
+  animation: tile-float 3.2s ease-in-out infinite;
+}
+
+.message-tiles > span:last-child:not(:first-child) {
+  --tilt: 7deg;
+  animation: tile-float 3.2s ease-in-out 0.6s infinite;
+}
+
+.big-code {
+  font-size: 64px;
+  margin: 0;
+  color: var(--primary);
+}
+
+@media (max-width: 900px) {
+  .auth,
+  .contact {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .authors {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .auth-card,
+  .about {
     padding: 22px;
-}
+  }
 
-/* naklejka i przycisk po wysłaniu wiadomości (wstawia JavaScript) */
-/* używa: contact.php */
-#contact .sticker, #contact .button{
-    justify-self: start;
-}
-
-/* używa: contact.php */
-#contact-info{
-    display: grid;
-    gap: 16px;
-    padding: 22px;
-}
-
-/* używa: contact.php */
-#contact-info ul{
-    display: grid;
+  .stat-cards {
     gap: 10px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-/* używa: contact.php */
-.info-label{
-    display: block;
-    font-size: 16px;
-    font-weight: bold;
-    text-transform: uppercase;
-}
-
-/* logowanie i rejestracja */
-/* używa: login.php */
-#logged-in{
-    display: none;
-    justify-items: center;
-    gap: 16px;
-    max-width: 520px;
-    margin: 40px auto;
-    padding: 34px;
-    text-align: center;
-}
-
-/* używa: login.php */
-#logged-in .button{
-    margin: 0 6px;
-}
-
-/* napis "już grasz" to nagłówek h1, ale ma wyglądać jak zwykła naklejka */
-/* używa: login.php */
-#logged-in-title{
-    font-size: 16px;
-    line-height: inherit;
-}
-
-/* używa: login.php */
-#forms{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-    gap: 28px;
-}
-
-/* używa: login.php, settings.php */
-.account-form{
-    display: grid;
-    gap: 16px;
-    padding: 22px;
-}
-
-/* używa: login.php, contact.php, quiz.php, play.php */
-.bold{
-    font-weight: bold;
-}
-
-/* strona 404 */
-/* używa: 404.php, a przez showPageError() z common.js: quiz.php, play.php, profile.php, editor.php */
-#not-found{
-    display: grid;
-    justify-items: center;
-    gap: 16px;
-    max-width: 520px;
-    margin: 40px auto;
-    padding: 34px;
-    text-align: center;
-}
-
-/* używa: 404.php, a przez showPageError() z common.js: quiz.php, play.php, profile.php, editor.php */
-#big-number{
-    font-size: 100px;
-    font-weight: 900;
-    line-height: 1;
-}
-
-/* profil */
-#profile-content:not([hidden]){
-    display: grid;
-    gap: 32px;
-}
-
-#profile-status:empty, #settings-status:empty{
-    display: none;
-}
-
-#profile-quizzes .editable-quiz{
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-}
-
-#profile-quizzes .editable-quiz .quiz-card{
-    align-self: stretch;
-    flex: 1;
-    height: auto;
-}
-
-/* używa: profile.php */
-#profile-head{
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 22px;
-    padding: 24px;
-}
-
-/* używa: profile.php */
-#profile-head h1{
-    overflow-wrap: anywhere;
-}
-
-/* używa: profile.php */
-#profile-description{
-    margin-top: 8px;
-}
-
-/* używa: profile.php */
-#settings-link, #new-quiz{
-    display: none;
-}
-
-/* używa: profile.php, quiz.php, play.php */
-#stats{
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 12px;
-}
-
-@media (max-width: 630px){
-    #profile-content #stats{
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-/* używa: profile.php, quiz.php, play.php */
-.stat{
-    padding: 10px 14px;
-    border: 3px solid #171717;
-    border-radius: 14px;
-    background-color: #fffdf8;
-}
-
-#profile-content .stat-label{
-    font-size: 16px;
-}
-
-/* używa: profile.php, quiz.php, play.php */
-.stat-label{
-    display: block;
-    color: #625a4e;
-    font-size: 12px;
-    font-weight: bold;
-    text-transform: uppercase;
-}
-
-/* używa: profile.php, quiz.php, play.php */
-.stat-value{
-    display: block;
-    font-size: 32px;
-    font-weight: 900;
-    line-height: 1.1;
-}
-
-/* używa: profile.php, quiz.php */
-#last-ratings, #comments{
-    display: grid;
-    gap: 16px;
-    margin: 20px 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-/* ocena na liście (wstawia JavaScript) */
-/* używa: profile.php, quiz.php */
-#last-ratings li, #comments li{
-    padding: 12px 16px;
-    border: 3px solid #171717;
-    border-radius: 14px;
-    background-color: #fffdf8;
-}
-
-/* napisy "ładuję oceny..." i "Brak ocen." bez ramki karty */
-/* używa: profile.php, quiz.php */
-#last-ratings .loading, #comments .loading{
-    padding: 0;
-    border: none;
-    background-color: transparent;
-}
-
-/* używa: profile.php, quiz.php (wstawia JavaScript) */
-#last-ratings .empty, #comments .empty{
-    border-style: dashed;
-    background-color: transparent;
-}
-
-#last-ratings .rating-top{
-    font-size: 16px;
-}
-
-/* używa: profile.php, quiz.php (wstawia JavaScript) */
-.rating-top{
-    display: grid;
-    grid-auto-flow: column;
-    justify-content: start;
-    gap: 12px;
-    font-size: 14px;
-}
-
-/* używa: profile.php, quiz.php (wstawia JavaScript) */
-.rating-top a{
-    font-weight: bold;
-}
-
-/* używa: profile.php, quiz.php (wstawia JavaScript) */
-.rating-text{
-    margin-top: 6px;
-}
-
-/* ustawienia */
-/* używa: settings.php */
-#settings{
-    display: grid;
-    gap: 26px;
-    width: 100%;
-    max-width: 820px;
-    margin: 0 auto;
-}
-
-/* używa: settings.php */
-#theme-choice .button{
-    margin: 0 10px 10px 0;
-}
-
-/* zielony napis "Zapisano" (pokazuje go JavaScript), wygląda jak pole błędów, tylko na zielono */
-/* używa: settings.php */
-#profile-saved, #password-saved{
-    display: none;
-    padding: 10px 16px;
-    border: 3px solid #171717;
-    border-radius: 12px;
-    background-color: #3ac57e;
-    color: #171717;
-    font-weight: bold;
+  }
 }

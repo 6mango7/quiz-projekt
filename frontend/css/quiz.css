@@ -1,238 +1,414 @@
-/* strona quizu */
-#quiz-content:not([hidden]){
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: inherit;
-    min-width: 0;
+/* ============================================================
+   STRONA QUIZU: tytuł, rozmiar turnieju, duża karta, autor,
+   ranking i oceny (jedna kolumna, jak strona zestawu fiszek)
+   ============================================================ */
+
+.quiz-page {
+  max-width: 820px;
 }
 
-#quiz-error:empty, #ratings-error:empty, #rating-status:empty{
-    display: none;
+/* tytuł i okrągłe przyciski w jednym wierszu */
+.quiz-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
 }
 
-#quiz-stats .stat-label, #comments .rating-top{
-    font-size: 16px;
+.quiz-heading h1 {
+  margin: 0 0 4px;
 }
 
-#comments .rating-top{
-    display: flex;
-    flex-wrap: wrap;
-    overflow-wrap: anywhere;
+.quiz-rating {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
 }
 
-/* używa: quiz.php */
-#quiz-columns{
-    display: grid;
-    grid-template-columns: 3fr 2fr;
-    align-items: start;
-    gap: 28px;
-    margin-top: 14px;
+.quiz-heading-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
-/* używa: quiz.php */
-#quiz-board{
-    display: grid;
-    justify-items: start;
-    gap: 14px;
-    padding: 26px 28px;
+.quiz-heading-actions .icon-button:hover {
+  text-decoration: none;
 }
 
-/* używa: quiz.php */
-#quiz-board h1{
-    font-size: 50px;
-    overflow-wrap: anywhere;
+.quiz-description {
+  max-width: 640px;
+  margin: 16px 0 0;
+  color: var(--muted);
 }
 
-/* używa: quiz.php */
-#quiz-description{
-    white-space: pre-line;
-    overflow-wrap: anywhere;
+/* ---------- wybór rozmiaru turnieju ---------- */
+
+.size-label {
+  margin: 24px 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
 }
 
-/* używa: quiz.php */
-#play-panel{
-    display: none;
-    gap: 14px;
+.size-choice {
+  display: flex;
+  gap: 8px;
+}
+
+/* kafelek z liczbą opcji – wypełnia szerokość */
+.size-button {
+  flex: 1;
+  height: 52px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(40, 46, 62, 0.06);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+
+.size-button:hover {
+  border-color: var(--accent-line);
+  transform: translateY(-1px);
+}
+
+.size-button.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.dark .size-button.selected {
+  color: #ffffff;
+}
+
+/* ---------- duża karta z dwiema opcjami ---------- */
+
+.preview-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 360px;
+  margin-top: 24px;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  box-shadow: var(--shadow-big);
+}
+
+.preview-card-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  flex: 1;
+  padding: 28px 32px;
+  background: radial-gradient(circle at center, var(--primary-soft) 0%, var(--surface) 72%);
+}
+
+.preview-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  max-width: 240px;
+  padding: 22px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  text-align: center;
+}
+
+.preview-option-name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* granatowy pasek na dole karty, np. "16 opcji · 15 wyborów · 4 rundy" */
+.preview-card-footer {
+  margin: 0;
+  padding: 8px;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* pod kartą: "Najczęściej wygrywa..." i przycisk "Graj" */
+.play-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.play-row p {
+  margin: 0;
+}
+
+/* ---------- autor ---------- */
+
+.quiz-author-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 2px solid var(--border);
+}
+
+.quiz-author-box p {
+  margin: 0;
+}
+
+.quiz-author-name {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ---------- ranking: białe wiersze ---------- */
+
+.ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ranking-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color 0.15s;
+}
+
+.ranking-row:hover {
+  border-color: var(--accent-line);
+}
+
+.ranking-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ranking-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking-bar {
+  display: flex;
+  max-width: 240px;
+}
+
+.ranking-bar .bar {
+  height: 6px;
+}
+
+.ranking-stats {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* numer miejsca w kółku (1–3: złoto, srebro, brąz) */
+.place {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.place.gold {
+  background: linear-gradient(135deg, #ffe066 0%, #f5b700 100%);
+  color: #3d2c00;
+}
+
+.place.silver {
+  background: linear-gradient(135deg, #e2e8f0 0%, #b8c4d4 100%);
+  color: #1e293b;
+}
+
+.place.bronze {
+  background: linear-gradient(135deg, #f0b07a 0%, #c9783e 100%);
+  color: #3b1c05;
+}
+
+/* pasek procentowy (rozkład ocen) */
+.bar {
+  display: block;
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 200px;
+  background: var(--surface-2);
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 200px;
+  background: var(--primary);
+}
+
+/* ---------- oceny i komentarze: białe bloki ---------- */
+
+.panel {
+  padding: 24px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.ratings-columns {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 8px;
+}
+
+.big-average {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stars-text {
+  color: var(--star);
+  letter-spacing: 2px;
+}
+
+.distribution {
+  margin-top: 12px;
+}
+
+.distribution li {
+  display: grid;
+  grid-template-columns: 36px 1fr 28px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.distribution .bar-fill {
+  background: var(--star);
+}
+
+.rating-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rating-form > p {
+  margin: 0;
+}
+
+.star-picker {
+  display: flex;
+  gap: 4px;
+}
+
+.star {
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--border);
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.star.on {
+  color: var(--star);
+}
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.comment {
+  display: flex;
+  gap: 12px;
+  padding: 16px 24px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.comment-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.comment-top a {
+  color: var(--text);
+}
+
+.comment-text {
+  margin: 6px 0 0;
+  white-space: pre-line;
+}
+
+@media (max-width: 700px) {
+  .ratings-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .preview-card {
+    min-height: 260px;
+  }
+
+  .preview-card-body {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .preview-option {
+    padding: 14px 10px;
+  }
+
+  .preview-card .option-image.large {
+    width: 84px;
+    height: 84px;
+  }
+
+  .ranking-row {
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  .play-row .button {
     width: 100%;
-    margin-top: 10px;
-    padding: 16px 18px;
-    border: 3px dashed #171717;
-    border-radius: 16px;
-}
-
-/* używa: quiz.php */
-#play-panel .button{
-    justify-self: start;
-}
-
-/* używa: quiz.php */
-#too-few{
-    display: none;
-}
-
-/* przyciski wyboru: rozmiar turnieju i gwiazdki */
-/* używa: quiz.php */
-#sizes, #stars{
-    display: grid;
-    grid-auto-flow: column;
-    justify-content: start;
-    gap: 8px;
-}
-
-/* używa: quiz.php */
-#sizes label, #stars label{
-    display: block;
-    padding: 6px 12px;
-    border: 2px solid #171717;
-    border-radius: 10px;
-    background-color: #fffdf8;
-    cursor: pointer;
-}
-
-/* używa: quiz.php */
-#quiz-stats{
-    display: grid;
-    gap: 16px;
-    padding: 22px;
-}
-
-/* używa: quiz.php */
-#ranking-card, #ratings{
-    padding: 22px 24px;
-}
-
-/* używa: quiz.php */
-#ranking{
-    width: 100%;
-    border-collapse: collapse;
-}
-
-/* używa: quiz.php */
-#ranking th{
-    padding: 6px 8px;
-    color: #625a4e;
-    font-size: 16px;
-    text-align: left;
-    text-transform: uppercase;
-}
-
-/* wiersz rankingu (wstawia JavaScript) */
-/* używa: quiz.php */
-#ranking td{
-    padding: 6px 8px;
-    border-top: 2px dashed #171717;
-    font-weight: bold;
-    overflow-wrap: anywhere;
-}
-
-/* używa: quiz.php */
-.win-rate{
-    white-space: nowrap;
-}
-
-/* numer miejsca w rankingu */
-/* używa: quiz.php (wstawia JavaScript) */
-.number{
-    display: inline-grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border: 2px solid #171717;
-    border-radius: 9px;
-    font-weight: 900;
-}
-
-/* pasek z procentem (ranking i rozkład ocen) */
-/* używa: quiz.php, play.php (wstawia JavaScript) */
-.bar{
-    display: block;
-    height: 16px;
-    overflow: hidden;
-    border: 2px solid #171717;
-    border-radius: 10px;
-    background-color: #fffdf8;
-}
-
-/* używa: quiz.php, play.php (wstawia JavaScript) */
-.bar-fill{
-    display: block;
-    height: 100%;
-    background-color: #3ac57e;
-}
-
-/* używa: quiz.php (wstawia JavaScript) */
-#ranking .bar{
-    display: inline-block;
-    width: 140px;
-    margin-right: 8px;
-    vertical-align: middle;
-}
-
-/* używa: quiz.php */
-#full-ranking-box{
-    margin-top: 16px;
-    text-align: center;
-}
-
-/* używa: quiz.php */
-#full-ranking{
-    display: none;
-}
-
-/* używa: quiz.php */
-#ratings-columns{
-    display: grid;
-    grid-template-columns: 240px 1fr;
-    gap: 40px;
-    margin-top: 18px;
-}
-
-/* używa: quiz.php */
-#average-box{
-    font-size: 26px;
-    font-weight: 900;
-}
-
-/* używa: quiz.php */
-#big-average{
-    font-size: 76px;
-    line-height: 1;
-}
-
-/* używa: quiz.php */
-#distribution{
-    display: grid;
-    gap: 6px;
-    margin: 18px 0 0;
-    padding: 0;
-    font-weight: bold;
-    list-style: none;
-}
-
-/* używa: quiz.php (wstawia JavaScript) */
-#distribution li{
-    display: grid;
-    grid-template-columns: 34px 1fr 26px;
-    align-items: center;
-    gap: 10px;
-}
-
-/* używa: quiz.php (wstawia JavaScript) */
-#distribution .bar-fill{
-    background-color: #ffd23f;
-}
-
-/* używa: quiz.php */
-#rating-info, #rating-form, #delete-rating{
-    display: none;
-}
-
-/* używa: quiz.php */
-#rating-form{
-    gap: 14px;
-}
-
-/* używa: quiz.php */
-#send-rating{
-    margin-right: 10px;
+  }
 }

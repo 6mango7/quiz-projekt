@@ -1,101 +1,543 @@
-/* strona główna */
-/* używa: index.php */
-#hero{
-    display: grid;
-    grid-template-columns: 1.3fr 1fr;
-    align-items: center;
-    gap: 30px;
-    padding: 34px 36px;
-    background-color: #5b93ff;
-    color: #171717;
+/* ============================================================
+   STRONA GŁÓWNA: powitanie, kafle, sekcje "jak to działa",
+   kategorie, zachęta na dole
+   ============================================================ */
+
+/* ---------- powitanie (wyśrodkowane, jedna kolumna) ---------- */
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 0 48px;
+  text-align: center;
 }
 
-/* używa: index.php */
-#hero h1{
-    margin: 18px 0;
-    font-size: 54px;
+/* delikatna poświata za powitaniem */
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  width: min(760px, 100%);
+  height: 340px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(66, 85, 255, 0.11) 0%, rgba(66, 85, 255, 0) 70%);
+  pointer-events: none;
+  z-index: -1;
 }
 
-/* używa: index.php */
-#hero p{
-    margin-bottom: 22px;
+.dark .hero::before {
+  background: radial-gradient(ellipse at center, rgba(90, 107, 255, 0.22) 0%, rgba(90, 107, 255, 0) 70%);
+}
+
+.hero h1 {
+  max-width: 760px;
+  margin-bottom: 16px;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.hero-lead {
+  max-width: 640px;
+  margin-bottom: 32px;
+  color: var(--muted);
+  font-size: 20px;
+}
+
+.hero .search-bar {
+  margin: 0 auto;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* ---------- duże kafle z parami emoji ---------- */
+
+/* rząd kafli; gdy się nie mieszczą, przewija się w bok (i "przyskakuje" do kafla) */
+.carousel {
+  display: flex;
+  gap: 16px;
+  padding: 6px 0 12px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scroll-snap-type: x mandatory;
+}
+
+.carousel-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1 0 240px;
+  max-width: 300px;
+  height: 310px;
+  padding: 24px;
+  border-radius: var(--radius-xl);
+  scroll-snap-align: start;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s;
+}
+
+.carousel-tile:hover {
+  text-decoration: none;
+  transform: translateY(-5px);
+  box-shadow: 0 14px 28px rgba(40, 46, 62, 0.14);
+}
+
+.dark .carousel-tile:hover {
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.38);
+}
+
+.carousel-title {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* prostokąt z parą emoji */
+.carousel-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  padding: 0 12px;
+  border-radius: var(--radius-large);
+  background: rgba(255, 255, 255, 0.94);
+  transition: background 0.2s;
+}
+
+.carousel-pair img {
+  width: 56px;
+  height: 56px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.carousel-tile:hover .carousel-pair img:first-child {
+  transform: scale(1.1) rotate(-5deg);
+}
+
+.carousel-tile:hover .carousel-pair img:last-child {
+  transform: scale(1.1) rotate(5deg);
+}
+
+/* napis "czy" na kolorowych kaflach i obrazkach */
+.carousel-pair .versus,
+.feature-picture .versus {
+  border-color: #edeff4;
+  background: #ffffff;
+  color: #586380;
+}
+
+/* kolory kafli i obrazków – subtelne gradienty */
+.tile-blue {
+  background: linear-gradient(135deg, #4255ff 0%, #5b6cff 100%);
+  color: #ffffff;
+}
+
+.tile-green {
+  background: linear-gradient(135deg, #d9ffcc 0%, #b8f7c4 100%);
+  color: #1f3328;
+}
+
+.tile-teal {
+  background: linear-gradient(135deg, #0fb9c4 0%, #22d3ee 100%);
+  color: #ffffff;
+}
+
+.tile-gray {
+  background: linear-gradient(135deg, #e2e6f3 0%, #cfd6ea 100%);
+  color: #282e3e;
+}
+
+/* ciemny motyw: spokojniejsze, zharmonizowane odcienie bez rażącej bieli */
+.dark .tile-blue {
+  background: linear-gradient(135deg, #3344d6 0%, #4858eb 100%);
+  color: #ffffff;
+}
+
+.dark .tile-green {
+  background: linear-gradient(135deg, #1b4d3e 0%, #236852 100%);
+  color: #e6fff3;
+}
+
+.dark .tile-teal {
+  background: linear-gradient(135deg, #115e70 0%, #167a8f 100%);
+  color: #e6fbff;
+}
+
+.dark .tile-gray {
+  background: linear-gradient(135deg, #2e3856 0%, #3d4a70 100%);
+  color: #ffffff;
+}
+
+.dark .carousel-pair {
+  background: rgba(10, 9, 45, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.dark .carousel-pair .versus,
+.dark .feature-picture .versus {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(10, 9, 45, 0.55);
+  color: #ffffff;
+}
+
+/* ---------- sekcje "jak to działa": tekst i obrazek na przemian ---------- */
+
+.feature {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 48px;
+  margin-top: 80px;
+}
+
+/* co druga sekcja: obrazek po lewej, tekst po prawej */
+.feature.reverse .feature-text {
+  order: 2;
+}
+
+.feature-text h2 {
+  margin-bottom: 16px;
+  font-size: 32px;
+}
+
+.feature-text p:not(.eyebrow) {
+  margin-bottom: 24px;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.feature-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-height: 320px;
+  padding: 28px;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+/* ---------- makiety UI w sekcjach "jak to działa" ---------- */
+
+.mockup-stack {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 230px;
+}
+
+.mockup-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius-large);
+  background: #ffffff;
+  color: #282e3e;
+  box-shadow: 0 12px 28px rgba(10, 9, 45, 0.2);
+}
+
+.dark .mockup-card {
+  background: #1a1d3d;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.mockup-front {
+  position: relative;
+  z-index: 2;
+  width: 210px;
+  padding: 18px;
+}
+
+.mockup-back-left,
+.mockup-back-right {
+  position: absolute;
+  width: 132px;
+  padding: 14px;
+  opacity: 0.92;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mockup-back-left {
+  transform: translateX(-115px) rotate(-10deg) scale(0.92);
+}
+
+.mockup-back-right {
+  transform: translateX(115px) rotate(10deg) scale(0.92);
+}
+
+.mockup-back-left img,
+.mockup-back-right img {
+  width: 44px;
+  height: 44px;
+}
+
+.mockup-cover {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: #f6f7fb;
+}
+
+.dark .mockup-cover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mockup-cover img {
+  width: 40px;
+  height: 40px;
+}
+
+.mockup-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.mockup-meta {
+  font-size: 12px;
+  font-weight: 600;
+  color: #586380;
+}
+
+.dark .mockup-meta {
+  color: #d9dde8;
+}
+
+/* makieta pojedynku (2. sekcja) */
+.mockup-duel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.mockup-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 148px;
+  padding: 20px 14px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-large);
+  background: #ffffff;
+  color: #282e3e;
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: 0 10px 24px rgba(10, 9, 45, 0.12);
+}
+
+.dark .mockup-tile {
+  background: #1a1d3d;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.mockup-tile img {
+  width: 58px;
+  height: 58px;
+}
+
+.mockup-tile.chosen {
+  border-color: var(--primary);
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 14px 28px rgba(66, 85, 255, 0.25);
+}
+
+.mockup-tile.dimmed {
+  opacity: 0.6;
+  transform: scale(0.95);
+}
+
+.mockup-check {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(66, 85, 255, 0.35);
+}
+
+/* makieta rankingu (3. sekcja) */
+.mockup-ranking {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 340px;
+}
+
+.mockup-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: #ffffff;
+  color: #282e3e;
+  font-size: 14px;
+  box-shadow: 0 8px 20px rgba(10, 9, 45, 0.14);
+}
+
+.dark .mockup-rank-row {
+  background: #1a1d3d;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mockup-rank-row img {
+  width: 28px;
+  height: 28px;
+}
+
+.mockup-rank-bar {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 200px;
+  background: #edeff4;
+}
+
+.dark .mockup-rank-bar {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.mockup-rank-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 200px;
+  background: var(--primary);
+}
+
+/* ---------- kategorie ---------- */
+
+.category-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* pigułka na stronie "O autorach" (zwykły tekst, nie link) */
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 200px;
+  background: var(--primary-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- zachęta na dole ---------- */
+
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 80px;
+  padding: 48px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #4255ff 0%, #2f3bd4 100%);
+  color: #ffffff;
+  box-shadow: 0 16px 36px rgba(66, 85, 255, 0.22);
+}
+
+.cta h2 {
+  color: #ffffff;
+  font-size: 32px;
+}
+
+.cta p {
+  margin: 0;
+  font-size: 18px;
+  opacity: 0.9;
+}
+
+/* ---------- telefon ---------- */
+
+@media (max-width: 900px) {
+  .feature {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-top: 56px;
+  }
+
+  /* na telefonie zawsze najpierw tekst, potem obrazek */
+  .feature.reverse .feature-text {
+    order: 0;
+  }
+
+  .feature-picture {
+    min-height: 240px;
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero h1 {
+    font-size: 32px;
+  }
+
+  .hero-lead {
     font-size: 18px;
-}
+  }
 
-/* używa: index.php */
-#hero .button{
-    margin: 0 10px 10px 0;
-}
+  .carousel-tile {
+    flex: 0 0 260px;
+    height: 280px;
+  }
 
-/* używa: index.php, editor.php */
-#hero .button, #save{
-    padding: 12px 28px;
-    font-size: 22px;
-    line-height: 28px;
-}
+  .feature-text h2,
+  .cta h2 {
+    font-size: 26px;
+  }
 
-/* używa: index.php */
-#hero-board{
-    display: grid;
-    grid-auto-flow: column;
-    justify-content: center;
-    align-items: center;
-    gap: 14px;
-}
+  .mockup-back-left {
+    transform: translateX(-82px) rotate(-8deg) scale(0.84);
+  }
 
-/* używa: index.php */
-.hero-tile{
-    padding: 18px;
-    border: 3px solid #171717;
-    border-radius: 20px;
-    background-color: #fffdf8;
-    box-shadow: 4px 4px 0 #171717;
-    animation: bounce 3s infinite;
-}
+  .mockup-back-right {
+    transform: translateX(82px) rotate(8deg) scale(0.84);
+  }
 
-/* używa: index.php */
-.hero-tile img{
-    width: 100px;
-    height: 100px;
-}
+  .mockup-tile {
+    width: 120px;
+    padding: 16px 10px;
+  }
 
-/* używa: index.php, play.php */
-#or-sign{
-    width: 74px;
-    height: 74px;
-    border: 3px solid #171717;
-    border-radius: 50%;
-    background-color: #ff5c4d;
-    color: #171717;
-    font-size: 22px;
-    font-weight: 900;
-    line-height: 68px;
-    text-align: center;
-    text-transform: uppercase;
-    box-shadow: 4px 4px 0 #171717;
-    transform: rotate(-10deg);
-}
+  .mockup-tile img {
+    width: 44px;
+    height: 44px;
+  }
 
-/* używa: index.php */
-@keyframes bounce{
-    0%{
-        transform: translateY(0px);
-    }
-    50%{
-        transform: translateY(-12px);
-    }
-    100%{
-        transform: translateY(0px);
-    }
-}
-
-@media (width < 1024px){
-    #hero{
-        grid-template-columns: 1fr;
-        padding-right: 100px;
-    }
-
-    #hero-board{
-        display: none;
-    }
+  .cta {
+    padding: 32px 24px;
+  }
 }
