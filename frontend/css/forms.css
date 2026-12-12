@@ -149,12 +149,12 @@
   padding: 10px 16px;
   border: 2px solid transparent;
   border-radius: var(--radius);
-  background: var(--surface-2);
+  background-color: var(--surface-2);
   color: var(--text);
   font: inherit;
   font-size: 16px;
   font-weight: 600;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
 }
 
 .field::placeholder {
@@ -166,7 +166,7 @@
 .field:focus {
   outline: none;
   border-color: var(--primary);
-  background: var(--surface);
+  background-color: var(--surface);
   box-shadow: 0 0 0 3px rgba(66, 85, 255, 0.14);
 }
 
