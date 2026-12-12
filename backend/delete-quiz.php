@@ -21,6 +21,9 @@ if ($quiz['authorId'] !== $userId) {
 }
 
 //zdjec nie usuwamy - quiz da sie przywrocic
-$quizzes->delete($quizId);
+//false gdy ktos usunal ten quiz chwile wczesniej (np. dwa klikniecia naraz)
+if (!$quizzes->delete($quizId, $userId)) {
+    jsonError('Nie ma takiego quizu', 404);
+}
 
 jsonResponse(null);

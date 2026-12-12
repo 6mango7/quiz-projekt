@@ -208,8 +208,15 @@ class Quiz
     }
     //miekkie usuwanie - quiz zostaje w bazie z data usuniecia i znika ze strony
     //opcje, oceny i zdjecia zostaja, wiec quiz mozna przywrocic (data_usuniecia = NULL)
-    public function delete(int $quizId): void
+    //usuwa tylko quiz tego autora, ktory nie jest juz usuniety - zwraca czy cos usunieto
+    public function delete(int $quizId, int $authorId): bool
     {
-        $this->db->execute('UPDATE quizy SET data_usuniecia = NOW() WHERE id = ?', [$quizId]);
+        $deleted = $this->db->execute(
+            'UPDATE quizy SET data_usuniecia = NOW()
+             WHERE id = ? AND autor_id = ? AND data_usuniecia IS NULL',
+            [$quizId, $authorId]
+        );
+
+        return $deleted > 0;
     }
 }
