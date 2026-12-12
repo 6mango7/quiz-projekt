@@ -7,7 +7,7 @@
     // Wersja plików CSS i JS – dopisujemy ją do adresów, np. /css/home.css?v=2.
     // Przeglądarka trzyma pobrane pliki w pamięci (cache) i bez tego mogłaby pokazać stary wygląd.
     // Po większej zmianie w CSS albo JS zwiększ tę liczbę – przeglądarka pobierze pliki od nowa.
-    $version = 16;
+    $version = 17;
 
     // Funkcja zwraca gotowy znacznik <svg> dla wybranej ikony,
     // dzięki czemu nie trzeba powtarzać długiego kodu SVG w każdym pliku HTML.
