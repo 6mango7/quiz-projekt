@@ -76,10 +76,12 @@ class User
     {
         $row = $this->db->fetchOne(
             'SELECT
-                (SELECT COUNT(*) FROM quizy WHERE autor_id = ?) AS quizzes,
-                (SELECT SUM(rozegrania) FROM quizy WHERE autor_id = ?) AS plays,
-                (SELECT AVG(o.ocena) FROM oceny o JOIN quizy q ON q.id = o.quiz_id WHERE q.autor_id = ?) AS average_received,
-                (SELECT COUNT(*) FROM oceny WHERE uzytkownik_id = ?) AS ratings_given',
+                (SELECT COUNT(*) FROM quizy WHERE autor_id = ? AND data_usuniecia IS NULL) AS quizzes,
+                (SELECT SUM(rozegrania) FROM quizy WHERE autor_id = ? AND data_usuniecia IS NULL) AS plays,
+                (SELECT AVG(o.ocena) FROM oceny o JOIN quizy q ON q.id = o.quiz_id
+                 WHERE q.autor_id = ? AND q.data_usuniecia IS NULL) AS average_received,
+                (SELECT COUNT(*) FROM oceny o JOIN quizy q ON q.id = o.quiz_id
+                 WHERE o.uzytkownik_id = ? AND q.data_usuniecia IS NULL) AS ratings_given',
             [$userId, $userId, $userId, $userId]
         );
 

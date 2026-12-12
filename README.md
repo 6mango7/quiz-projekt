@@ -9,6 +9,13 @@ Uruchomienie: `docker compose up -d --build`
 | phpMyAdmin (podgląd bazy) | http://localhost:8081                                        |
 | Baza MySQL                | tylko w Dockerze: host `db`, port `3306`                     |
 
+## Zmiany w bazie (migracje)
+
+- `database/01-schema.sql` i `02-seed.sql` wgrywają się tylko przy zakładaniu bazy od zera.
+- Każda późniejsza zmiana to nowy plik w `database/migrations/`, z kolejnym numerem: `002-opis.sql`, `003-opis.sql`...
+- Przy `docker compose up -d --build` backend sam wykonuje nowe migracje (każdą tylko raz – lista wykonanych jest w tabeli `migracje`).
+- Wykonanej i wypchniętej migracji nie zmieniamy – poprawka to kolejny plik.
+
 ## Testy
 
 - Jeden test integracyjny sprawdza, czy API zwraca odpowiedź JSON z informacją o połączeniu z bazą i liczbą quizów większą niż 1.

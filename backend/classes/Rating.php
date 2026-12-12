@@ -82,7 +82,7 @@ class Rating
                     o.ocena AS rating, o.komentarz AS comment, o.data_dodania AS created_at
              FROM oceny o
              JOIN quizy q ON q.id = o.quiz_id
-             WHERE o.uzytkownik_id = ?
+             WHERE o.uzytkownik_id = ? AND q.data_usuniecia IS NULL
              ORDER BY o.data_dodania DESC, o.id DESC
              LIMIT ' . $limit,
             [$userId]
