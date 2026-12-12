@@ -41,6 +41,11 @@ function drawThemeChoice() {
     const light = document.getElementById('theme-light');
     const dark = document.getElementById('theme-dark');
 
+    // niezalogowany widzi kartę logowania zamiast ustawień – nie ma czego zaznaczać
+    if (light === null) {
+        return;
+    }
+
     if (getTheme() === 'dark') {
         light.className = 'theme-option';
         dark.className = 'theme-option selected';
@@ -62,6 +67,9 @@ document.getElementById('theme-dark').onclick = function () {
     setTheme('dark');
     drawThemeChoice();
 };
+
+// przycisk motywu w nagłówku też zmienia motyw, więc zaznaczenie musi pójść za nim
+document.getElementById('theme-button').addEventListener('click', drawThemeChoice);
 
 // ============================================================
 //  PROFIL (e-mail i opis)
