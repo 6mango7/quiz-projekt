@@ -231,7 +231,7 @@ function makeOptionRow(index) {
     // przyciski
     const buttons = makeElement('div', 'option-buttons');
 
-    buttons.appendChild(makeSmallButton('button ghost small', 'Emoji', '', function () {
+    buttons.appendChild(makeSmallButton('button ghost small', 'Emoji', function () {
         openEmojiPicker(index);
     }));
 
@@ -247,7 +247,7 @@ function makeOptionRow(index) {
     buttons.appendChild(photo);
 
     if (option.preview !== null) {
-        buttons.appendChild(makeSmallButton('button ghost small', 'Bez obrazka', '', function () {
+        buttons.appendChild(makeSmallButton('button ghost small', 'Bez obrazka', function () {
             options[index].image = 'none';
             options[index].file = null;
             options[index].preview = null;
@@ -272,13 +272,10 @@ function makeOptionRow(index) {
     return row;
 }
 
-// Przycisk z tekstem, opisem dla czytników ekranu (label) i funkcją po kliknięciu
-function makeSmallButton(className, text, label, onClick) {
+// Przycisk z tekstem i funkcją po kliknięciu
+function makeSmallButton(className, text, onClick) {
     const button = makeElement('button', className, text);
     button.type = 'button';
-    if (label !== '') {
-        button.setAttribute('aria-label', label);
-    }
     button.onclick = onClick;
     return button;
 }
