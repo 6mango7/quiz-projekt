@@ -19,7 +19,7 @@ Uruchomienie: `docker compose up -d --build`
 ## Testy
 
 - Jeden test integracyjny sprawdza, czy API zwraca odpowiedź JSON z informacją o połączeniu z bazą i liczbą quizów większą niż 1.
-- Cztery testy E2E sprawdzają przejście do katalogu i wysłanie filtrów, obsługę menu mobilnego klawiaturą, zachowanie motywu po nawigacji i odświeżeniu oraz powrót ze strony 404.
+- Dziewięć testów E2E sprawdza przejście do katalogu i wysłanie filtrów, fokus po „Pokaż więcej”, rozegranie turnieju strzałkami, komunikat dla brakującego quizu i złego rozmiaru turnieju, obsługę menu mobilnego klawiaturą, zachowanie motywu po nawigacji i odświeżeniu, powrót ze strony 404, logowanie kontem demo z wylogowaniem oraz kartę logowania na stronach tylko dla zalogowanych.
 
 GitHub Actions wybiera testy na podstawie plików zmienionych w pull requeście.
 
@@ -34,3 +34,11 @@ npm test
 ```
 
 Domyślny adres to `http://localhost:8080`. Zmienna `PLAYWRIGHT_BASE_URL` pozwala wskazać inną instancję. Raport HTML jest w `tests/playwright-report/`.
+
+W `skrypt-sprawdzajacy/` są też skrypty w Pythonie (sama biblioteka standardowa), które sprawdzają działający serwis i pliki repozytorium. Wszystkie naraz, z raportem HTML:
+
+```bash
+python3 skrypt-sprawdzajacy/uruchom_wszystko.py --open
+```
+
+Na Windowsie zamiast `python3` wpisz `python` (albo `py`). Opis skryptów jest w `skrypt-sprawdzajacy/README.md`.

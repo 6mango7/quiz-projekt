@@ -42,11 +42,11 @@ class Kolory:
 
 
 ZESTAWY = [
-    ("sprawdz_pliki.py", "Audyt statyczny plików", "Konflikty gita, CSS, PHP, linki, ikony SVG, emoji i .htaccess", False),
-    ("sprawdz_serwis.py", "Funkcjonalność i API", "Wszystkie podstrony, zasoby, sesje, CRUD quizu, upload PNG, gra i oceny", True),
+    ("sprawdz_pliki.py", "Audyt statyczny plików", "Konflikty gita, CSS, PHP, linki, ikony SVG, emoji, .htaccess i migracje bazy", False),
+    ("sprawdz_serwis.py", "Funkcjonalność i API", "Wszystkie podstrony, zasoby, sesje, CRUD quizu, upload PNG, gra, oceny, miękkie usuwanie quizu i usuwanie konta", True),
     ("sprawdz_bezpieczenstwo.py", "Bezpieczeństwo (OWASP)", "SQL Injection, XSS, Path Traversal, ciasteczka sesji i MIME spoofing", True),
     ("sprawdz_dostepnosc.py", "Dostępność (WCAG) i SEO", "Semantyka HTML, nagłówki, atrybuty alt i etykiety formularzy", True),
-    ("sprawdz_spojnosc_danych.py", "Spójność danych w bazie", "Wszystkie quizy, opcje, matematyka rankingów, ocen i obrazki", True),
+    ("sprawdz_spojnosc_danych.py", "Spójność danych w bazie", "Wszystkie widoczne quizy, opcje, matematyka rankingów, ocen i obrazki", True),
     ("test_wydajnosci.py", "Wydajność i obciążenie", "Równolegli użytkownicy, czasy odpowiedzi p95 i przepustowość req/s", True),
 ]
 

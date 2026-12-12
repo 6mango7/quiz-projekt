@@ -8,7 +8,9 @@ Sprawdza:
 - spójność img/emoji/lista.json z plikami .svg na dysku,
 - zbalansowanie klamer {} w plikach CSS oraz tagów <?php ?> w PHP,
 - brak zapomnianych wywołań debugujących (var_dump, print_r, console.log),
-- obecność plików ochronnych .htaccess w backendzie.
+- obecność plików ochronnych .htaccess w backendzie,
+- migracje w database/migrations: nazwy NNN-opis.sql, unikalne numery po kolei
+  bez dziur, brak pustych plików i brak zmian po dodaniu (historia gita).
 
 Wymaga wyłącznie standardowej biblioteki Pythona 3 (zero `pip install`).
 Działa na Windowsie, macOS i Linuxie.
@@ -23,6 +25,7 @@ import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 import time
 
@@ -245,6 +248,98 @@ def uruchom_audyt(root: pathlib.Path, kolory: Kolory) -> int:
         audyt.ok("Pliki ochronne .htaccess w backendzie obecne", "config, classes, uploads")
     else:
         audyt.blad("Brak plików .htaccess w backendzie", ", ".join(brak_htaccess))
+
+    # ------------------------------------------------------------------
+    # 5. Migracje bazy (database/migrations)
+    # ------------------------------------------------------------------
+    audyt.sekcja("5. Migracje bazy (database/migrations)")
+
+    folder_migracji = root / "database" / "migrations"
+    # migrate.php wykonuje pliki *.sql posortowane po nazwie, więc numer musi mieć 3 cyfry
+    wzorzec_migracji = re.compile(r"^(\d{3})-[a-z0-9]+(?:-[a-z0-9]+)*\.sql$")
+
+    if not folder_migracji.is_dir():
+        audyt.blad("Brak folderu migracji", str(folder_migracji.relative_to(root)))
+    else:
+        # pliki ukryte (.gitkeep, .DS_Store) pomijamy
+        pliki_migracji = sorted(
+            p for p in folder_migracji.iterdir() if p.is_file() and not p.name.startswith(".")
+        )
+        zle_nazwy = [p.name for p in pliki_migracji if not wzorzec_migracji.match(p.name)]
+        poprawne = [p for p in pliki_migracji if wzorzec_migracji.match(p.name)]
+
+        if not pliki_migracji:
+            audyt.blad("Brak plików migracji", f"pusty folder {folder_migracji.relative_to(root)}")
+        elif not zle_nazwy:
+            audyt.ok("Nazwy migracji w formacie NNN-opis.sql", f"{len(pliki_migracji)} plików")
+        else:
+            audyt.blad("Nazwy migracji niezgodne z formatem NNN-opis.sql", ", ".join(zle_nazwy))
+
+        if poprawne:
+            numery = [int(wzorzec_migracji.match(p.name).group(1)) for p in poprawne]
+            powtorzone = sorted({n for n in numery if numery.count(n) > 1})
+            brakujace = sorted(set(range(1, max(numery) + 1)) - set(numery))
+            if not powtorzone and not brakujace:
+                audyt.ok("Numery migracji unikalne i po kolei bez dziur", f"001–{max(numery):03d}")
+            else:
+                powody = []
+                if powtorzone:
+                    powody.append("powtórzone: " + ", ".join(f"{n:03d}" for n in powtorzone))
+                if brakujace:
+                    powody.append("brakujące: " + ", ".join(f"{n:03d}" for n in brakujace))
+                audyt.blad("Błędna numeracja migracji", "; ".join(powody))
+
+            puste = []
+            for plik in poprawne:
+                tresc = plik.read_text(encoding="utf-8", errors="replace")
+                bez_komentarzy = re.sub(r"/\*.*?\*/", "", tresc, flags=re.S)
+                bez_komentarzy = re.sub(r"(?m)^\s*(--|#).*$", "", bez_komentarzy)
+                if not bez_komentarzy.strip():
+                    puste.append(plik.name)
+            if not puste:
+                audyt.ok("Pliki migracji nie są puste", "każdy ma polecenia SQL poza komentarzami")
+            else:
+                audyt.blad("Puste pliki migracji (same komentarze lub nic)", ", ".join(puste))
+
+            # wykonanej migracji się nie zmienia - każdy plik ma być tylko w jednym commicie
+            zmienione = []
+            powod_pominiecia = None
+            try:
+                # git pisze w UTF-8 - bez encoding Windows dekodowałby wyjście stroną kodową konsoli
+                plytkie = subprocess.run(
+                    ["git", "rev-parse", "--is-shallow-repository"],
+                    cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
+                )
+                if plytkie.returncode != 0:
+                    # inny błąd niż brak repozytorium (np. safe.directory) pokazujemy tak, jak podał go git
+                    blad_gita = plytkie.stderr.strip()
+                    if not blad_gita or "not a git repository" in blad_gita:
+                        powod_pominiecia = "to nie jest repozytorium gita"
+                    else:
+                        powod_pominiecia = "błąd gita: " + blad_gita.splitlines()[0]
+                elif plytkie.stdout.strip() == "true":
+                    powod_pominiecia = "płytka kopia repozytorium, historia jest niepełna"
+                else:
+                    for plik in poprawne:
+                        wynik = subprocess.run(
+                            ["git", "log", "--format=%H", "--", plik.relative_to(root).as_posix()],
+                            cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
+                        )
+                        if wynik.returncode != 0:
+                            powod_pominiecia = wynik.stderr.strip() or "błąd git log"
+                            break
+                        commity = wynik.stdout.split()
+                        if len(commity) > 1:
+                            zmienione.append(f"{plik.name} (liczba commitów: {len(commity)})")
+            except (OSError, subprocess.SubprocessError):
+                powod_pominiecia = "git nie jest dostępny"
+
+            if powod_pominiecia:
+                audyt.uwaga("Nie sprawdzono historii migracji w gicie", powod_pominiecia)
+            elif not zmienione:
+                audyt.ok("Migracje nie były zmieniane po dodaniu", "każdy plik w jednym commicie")
+            else:
+                audyt.blad("Migracje zmienione po dodaniu (poprawka to nowy plik)", ", ".join(zmienione))
 
     # ------------------------------------------------------------------
     # Podsumowanie
