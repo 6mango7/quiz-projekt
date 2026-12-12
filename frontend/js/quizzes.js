@@ -33,11 +33,9 @@ document.getElementById('load-more-button').onclick = function () {
 
 // "Losowy quiz" losuje jeden z dostępnych quizów
 const randomListButton = document.getElementById('random-quiz');
-if (randomListButton) {
-    randomListButton.onclick = function () {
-        openRandomQuiz(randomListButton, []);
-    };
-}
+randomListButton.onclick = function () {
+    openRandomQuiz(randomListButton, []);
+};
 
 // Adres zakładki kategorii – zostawia w adresie wyszukiwane słowo i sortowanie,
 // np. tabLink(2) -> "/quizzes.php?search=pizza&sort=new&category=2", tabLink(0) -> wszystkie kategorie

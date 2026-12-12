@@ -148,7 +148,6 @@ const SVG_ICONS = {
     'lock':       '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     'arrow-up':   '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
     'arrow-down': '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>',
-    'plus':       '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
     'eye':        '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
     'eye-off':    '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>',
     'grip':       '<circle cx="9" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.2" fill="currentColor" stroke="none"/>',
@@ -273,7 +272,7 @@ function makeQuizCard(quiz) {
         const banner = makeElement('div', 'quiz-card-banner');
         banner.setAttribute('aria-hidden', 'true');
         banner.appendChild(makeOptionImage(quiz.cover[0], 'card-thumb'));
-        banner.appendChild(makeElement('span', 'versus', 'czy'));
+        banner.appendChild(makeVersus());
         banner.appendChild(makeOptionImage(quiz.cover[1], 'card-thumb'));
         card.appendChild(banner);
     }
@@ -307,6 +306,18 @@ function makeQuizCard(quiz) {
     body.appendChild(bottom);
     card.appendChild(body);
     return card;
+}
+
+// Górny wiersz oceny: link (do profilu autora oceny albo do quizu), gwiazdki i data.
+// Używany w komentarzach na stronie quizu i w ostatnich ocenach na profilu.
+function makeRatingTop(href, linkText, rating, createdAt) {
+    const top = makeElement('div', 'comment-top');
+    top.appendChild(makeLink(href, linkText, 'bold'));
+    const starsText = makeElement('span', 'stars-text', stars(rating));
+    starsText.setAttribute('aria-label', 'ocena ' + rating + ' na 5');
+    top.appendChild(starsText);
+    top.appendChild(makeElement('span', 'muted', formatDate(createdAt)));
+    return top;
 }
 
 // Dopisuje karty quizów na koniec listy <ul class="quiz-grid">.

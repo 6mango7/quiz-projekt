@@ -1,6 +1,6 @@
 <?php
     // Strona "nie ma takiej strony". Apache pokazuje ją dla każdego złego adresu
-    // (ErrorDocument 404 w docker/frontend-php/api.conf) i sam wysyła kod 404.
+    // (ErrorDocument 404 w pliku .htaccess) i sam wysyła kod 404.
     $title = 'Nie ma takiej strony';
     $page = '404.php';
     include 'includes/header.php';

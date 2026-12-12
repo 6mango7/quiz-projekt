@@ -57,9 +57,7 @@ function drawProfile(data) {
     document.title = user.login + ' – profil – Quizownia';
     applyAvatar(document.getElementById('avatar'), user.login);
     const banner = document.getElementById('profile-banner');
-    if (banner) {
-        banner.className = 'profile-banner ' + avatarColorClass(user.login).replace('avatar-', 'banner-');
-    }
+    banner.className = 'profile-banner ' + avatarColorClass(user.login).replace('avatar-', 'banner-');
     document.getElementById('profile-login').textContent = user.login;
     document.getElementById('member-since').textContent = 'Na Quizowni od ' + formatDate(user.registeredAt);
 
@@ -103,14 +101,7 @@ function drawProfile(data) {
 // Jedna ocena na liście: link do quizu, gwiazdki, data i komentarz
 function makeRatingItem(rating) {
     const item = makeElement('li', 'card');
-
-    const top = makeElement('div', 'comment-top');
-    top.appendChild(makeLink('/quiz.php?id=' + rating.quiz.id, rating.quiz.title, 'bold'));
-    const starsText = makeElement('span', 'stars-text', stars(rating.rating));
-    starsText.setAttribute('aria-label', 'ocena ' + rating.rating + ' na 5');
-    top.appendChild(starsText);
-    top.appendChild(makeElement('span', 'muted', formatDate(rating.createdAt)));
-    item.appendChild(top);
+    item.appendChild(makeRatingTop('/quiz.php?id=' + rating.quiz.id, rating.quiz.title, rating.rating, rating.createdAt));
 
     if (rating.comment !== null) {
         item.appendChild(makeElement('p', 'comment-text', rating.comment));

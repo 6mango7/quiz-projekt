@@ -231,7 +231,7 @@ function makeOptionRow(index) {
     // przyciski
     const buttons = makeElement('div', 'option-buttons');
 
-    buttons.appendChild(makeSmallButton('button ghost small', 'Emoji', '', function () {
+    buttons.appendChild(makeSmallButton('button ghost small', 'Emoji', function () {
         openEmojiPicker(index);
     }));
 
@@ -247,7 +247,7 @@ function makeOptionRow(index) {
     buttons.appendChild(photo);
 
     if (option.preview !== null) {
-        buttons.appendChild(makeSmallButton('button ghost small', 'Bez obrazka', '', function () {
+        buttons.appendChild(makeSmallButton('button ghost small', 'Bez obrazka', function () {
             options[index].image = 'none';
             options[index].file = null;
             options[index].preview = null;
@@ -272,13 +272,10 @@ function makeOptionRow(index) {
     return row;
 }
 
-// Przycisk z tekstem, opisem dla czytników ekranu (label) i funkcją po kliknięciu
-function makeSmallButton(className, text, label, onClick) {
+// Przycisk z tekstem i funkcją po kliknięciu
+function makeSmallButton(className, text, onClick) {
     const button = makeElement('button', className, text);
     button.type = 'button';
-    if (label !== '') {
-        button.setAttribute('aria-label', label);
-    }
     button.onclick = onClick;
     return button;
 }
@@ -434,7 +431,7 @@ async function openEmojiPicker(index) {
     ];
     let activeCategory = 'all';
 
-    function renderGrid() {
+    function drawGrid() {
         grid.innerHTML = '';
         for (let i = 0; i < emojiCodes.length; i++) {
             const code = emojiCodes[i];
@@ -465,22 +462,22 @@ async function openEmojiPicker(index) {
     }
 
     for (let i = 0; i < categories.length; i++) {
-        const cat = categories[i];
-        const btn = makeElement('button', cat.id === 'all' ? 'emoji-filter active' : 'emoji-filter', cat.label);
-        btn.type = 'button';
-        btn.onclick = function () {
-            activeCategory = cat.id;
+        const category = categories[i];
+        const button = makeElement('button', category.id === 'all' ? 'emoji-filter active' : 'emoji-filter', category.label);
+        button.type = 'button';
+        button.onclick = function () {
+            activeCategory = category.id;
             const allButtons = filters.querySelectorAll('.emoji-filter');
             for (let j = 0; j < allButtons.length; j++) {
                 allButtons[j].classList.remove('active');
             }
-            btn.classList.add('active');
-            renderGrid();
+            button.classList.add('active');
+            drawGrid();
         };
-        filters.appendChild(btn);
+        filters.appendChild(button);
     }
 
-    renderGrid();
+    drawGrid();
 }
 
 // ============================================================

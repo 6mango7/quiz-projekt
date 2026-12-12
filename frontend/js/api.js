@@ -1,6 +1,6 @@
 // Komunikacja z backendem PHP.
 // Wszystkie zapytania idą pod adres /api/... (np. /api/quizzes.php),
-// a Apache przekazuje je do backendu (patrz docker/frontend-php/api.conf).
+// a Apache przekazuje je do backendu (patrz docker/frontend/api.conf).
 
 // Wysyła zapytanie do backendu i zwraca obiekt:
 // { ok: true/false, status: 200, data: ... }

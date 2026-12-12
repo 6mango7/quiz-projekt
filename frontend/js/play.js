@@ -73,21 +73,21 @@ async function startGame() {
 function showPair() {
     const roundBadge = document.getElementById('round-name');
     const question = document.getElementById('game-question');
+    const duelText = document.getElementById('duel-text');
     const name = roundName(round.length);
     roundBadge.textContent = name;
+    duelText.textContent = 'pojedynek ' + (pair / 2 + 1) + ' z ' + round.length / 2;
 
     if (round.length === 2) {
         roundBadge.className = 'chip final';
         question.textContent = 'Wielki finał! Co wygrywa?';
-        document.getElementById('duel-text').textContent = 'ostatni wybór!';
+        duelText.textContent = 'ostatni wybór!';
     } else if (round.length === 4) {
         roundBadge.className = 'chip semi';
         question.textContent = 'Półfinał – co przechodzi do finału?';
-        document.getElementById('duel-text').textContent = 'pojedynek ' + (pair / 2 + 1) + ' z ' + round.length / 2;
     } else {
         roundBadge.className = 'chip';
         question.textContent = 'Co wybierasz?';
-        document.getElementById('duel-text').textContent = 'pojedynek ' + (pair / 2 + 1) + ' z ' + round.length / 2;
     }
 
     // krótki baner przy przejściu do nowej rundy (np. ćwierćfinał -> półfinał -> finał)
@@ -106,9 +106,6 @@ function showPair() {
 
 function showRoundBanner(text) {
     const banner = document.getElementById('round-banner');
-    if (!banner) {
-        return;
-    }
     banner.textContent = text;
     banner.hidden = false;
     banner.classList.remove('show');
@@ -231,6 +228,9 @@ document.getElementById('undo-button').onclick = function () {
 document.addEventListener('keydown', function (event) {
     if (event.repeat) {
         return; // przytrzymany klawisz nie wybiera kilka razy
+    }
+    if (event.target.tagName === 'INPUT') {
+        return; // w wyszukiwarce w nagłówku strzałki i Ctrl+Z działają normalnie, nie sterują grą
     }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
         event.preventDefault();
@@ -387,7 +387,7 @@ function openBracketModal() {
     }
 
     // ostatnia kolumna: Mistrz turnieju
-    const champCol = makeElement('div', 'bracket-round bracket-champion-col');
+    const champCol = makeElement('div', 'bracket-round');
     champCol.appendChild(makeElement('div', 'bracket-round-title', 'Mistrz'));
     const champWrap = makeElement('div', 'bracket-matches');
     const champCard = makeElement('div', 'bracket-champion');

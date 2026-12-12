@@ -10,11 +10,9 @@ function startPage(user) {
 }
 
 const randomHomeButton = document.getElementById('random-quiz');
-if (randomHomeButton) {
-    randomHomeButton.onclick = function () {
-        openRandomQuiz(randomHomeButton, loadedHomeQuizzes);
-    };
-}
+randomHomeButton.onclick = function () {
+    openRandomQuiz(randomHomeButton, loadedHomeQuizzes);
+};
 
 // Wczytuje kategorie i wstawia je jako niebieskie przyciski z linkami do listy quizów.
 // categories z API to np. [{ id: 1, name: "jedzenie" }, { id: 2, name: "zwierzęta" }]
