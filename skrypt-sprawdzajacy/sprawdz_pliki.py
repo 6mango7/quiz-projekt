@@ -10,7 +10,7 @@ Sprawdza:
 - brak zapomnianych wywołań debugujących (var_dump, print_r, console.log),
 - obecność plików ochronnych .htaccess w backendzie,
 - migracje w database/migrations: nazwy NNN-opis.sql, unikalne numery po kolei
-  bez dziur i brak pustych plików.
+  bez dziur, brak pustych plików i brak zmian po dodaniu (historia gita).
 
 Wymaga wyłącznie standardowej biblioteki Pythona 3 (zero `pip install`).
 Działa na Windowsie, macOS i Linuxie.
@@ -25,6 +25,7 @@ import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 import time
 
@@ -299,6 +300,40 @@ def uruchom_audyt(root: pathlib.Path, kolory: Kolory) -> int:
                 audyt.ok("Pliki migracji nie są puste", "każdy ma polecenia SQL poza komentarzami")
             else:
                 audyt.blad("Puste pliki migracji (same komentarze lub nic)", ", ".join(puste))
+
+            # wykonanej migracji się nie zmienia - każdy plik ma być tylko w jednym commicie
+            zmienione = []
+            powod_pominiecia = None
+            try:
+                plytkie = subprocess.run(
+                    ["git", "rev-parse", "--is-shallow-repository"],
+                    cwd=root, capture_output=True, text=True, timeout=30,
+                )
+                if plytkie.returncode != 0:
+                    powod_pominiecia = "to nie jest repozytorium gita"
+                elif plytkie.stdout.strip() == "true":
+                    powod_pominiecia = "płytka kopia repozytorium, historia jest niepełna"
+                else:
+                    for plik in poprawne:
+                        wynik = subprocess.run(
+                            ["git", "log", "--format=%H", "--", plik.relative_to(root).as_posix()],
+                            cwd=root, capture_output=True, text=True, timeout=30,
+                        )
+                        if wynik.returncode != 0:
+                            powod_pominiecia = wynik.stderr.strip() or "błąd git log"
+                            break
+                        commity = wynik.stdout.split()
+                        if len(commity) > 1:
+                            zmienione.append(f"{plik.name} ({len(commity)} commity)")
+            except (OSError, subprocess.SubprocessError):
+                powod_pominiecia = "git nie jest dostępny"
+
+            if powod_pominiecia:
+                audyt.uwaga("Nie sprawdzono historii migracji w gicie", powod_pominiecia)
+            elif not zmienione:
+                audyt.ok("Migracje nie były zmieniane po dodaniu", "każdy plik w jednym commicie")
+            else:
+                audyt.blad("Migracje zmienione po dodaniu (poprawka to nowy plik)", ", ".join(zmienione))
 
     # ------------------------------------------------------------------
     # Podsumowanie
