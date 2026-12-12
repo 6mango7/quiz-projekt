@@ -363,13 +363,8 @@ function makeComment(rating) {
     item.appendChild(makeAvatar(rating.login, 'small'));
 
     const content = document.createElement('div');
-    const top = makeElement('div', 'comment-top');
-    top.appendChild(makeLink('/profile.php?user=' + encodeURIComponent(rating.login), rating.login, 'bold'));
-    const starsText = makeElement('span', 'stars-text', stars(rating.rating));
-    starsText.setAttribute('aria-label', 'ocena ' + rating.rating + ' na 5');
-    top.appendChild(starsText);
-    top.appendChild(makeElement('span', 'muted', formatDate(rating.createdAt)));
-    content.appendChild(top);
+    content.appendChild(makeRatingTop('/profile.php?user=' + encodeURIComponent(rating.login), rating.login,
+        rating.rating, rating.createdAt));
 
     if (rating.comment !== null && rating.comment !== '') {
         content.appendChild(makeElement('p', 'comment-text', rating.comment));

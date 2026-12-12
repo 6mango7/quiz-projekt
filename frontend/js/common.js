@@ -272,7 +272,7 @@ function makeQuizCard(quiz) {
         const banner = makeElement('div', 'quiz-card-banner');
         banner.setAttribute('aria-hidden', 'true');
         banner.appendChild(makeOptionImage(quiz.cover[0], 'card-thumb'));
-        banner.appendChild(makeElement('span', 'versus', 'czy'));
+        banner.appendChild(makeVersus());
         banner.appendChild(makeOptionImage(quiz.cover[1], 'card-thumb'));
         card.appendChild(banner);
     }
@@ -306,6 +306,18 @@ function makeQuizCard(quiz) {
     body.appendChild(bottom);
     card.appendChild(body);
     return card;
+}
+
+// Górny wiersz oceny: link (do profilu autora oceny albo do quizu), gwiazdki i data.
+// Używany w komentarzach na stronie quizu i w ostatnich ocenach na profilu.
+function makeRatingTop(href, linkText, rating, createdAt) {
+    const top = makeElement('div', 'comment-top');
+    top.appendChild(makeLink(href, linkText, 'bold'));
+    const starsText = makeElement('span', 'stars-text', stars(rating));
+    starsText.setAttribute('aria-label', 'ocena ' + rating + ' na 5');
+    top.appendChild(starsText);
+    top.appendChild(makeElement('span', 'muted', formatDate(createdAt)));
+    return top;
 }
 
 // Dopisuje karty quizów na koniec listy <ul class="quiz-grid">.
