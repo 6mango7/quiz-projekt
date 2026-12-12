@@ -41,4 +41,4 @@ W `skrypt-sprawdzajacy/` są też skrypty w Pythonie (sama biblioteka standardow
 python3 skrypt-sprawdzajacy/uruchom_wszystko.py --open
 ```
 
-Opis skryptów jest w `skrypt-sprawdzajacy/README.md`.
+Na Windowsie zamiast `python3` wpisz `python` (albo `py`). Opis skryptów jest w `skrypt-sprawdzajacy/README.md`.
