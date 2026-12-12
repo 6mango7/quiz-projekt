@@ -43,7 +43,6 @@ CREATE TABLE quizy (
   opis         TEXT         NULL,
   rozegrania   INT UNSIGNED NOT NULL DEFAULT 0,      -- ile razy ktoś zagrał do końca
   data_dodania DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  data_usuniecia DATETIME   NULL DEFAULT NULL,       -- kiedy autor usunął quiz; NULL = quiz aktywny
   PRIMARY KEY (id),
   -- usunięcie konta usuwa też jego quizy
   FOREIGN KEY (autor_id) REFERENCES uzytkownicy (id) ON DELETE CASCADE,

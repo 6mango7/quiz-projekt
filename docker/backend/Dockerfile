@@ -10,3 +10,8 @@ RUN { \
       echo 'max_file_uploads = 64'; \
       echo 'date.timezone = Europe/Warsaw'; \
     } > /usr/local/etc/php/conf.d/quizownia.ini
+
+# Migracje bazy: przy każdym starcie najpierw wykonują się nowe pliki z database/migrations,
+# dopiero potem startuje Apache (gdy migracja się nie uda, kontener się zatrzyma – błąd w logach)
+COPY migrate.php /usr/local/bin/migrate.php
+CMD ["sh", "-c", "php /usr/local/bin/migrate.php && exec apache2-foreground"]

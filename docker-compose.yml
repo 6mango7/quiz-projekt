@@ -8,6 +8,8 @@
 # Uruchomienie:  docker compose up -d --build
 # Zatrzymanie:   docker compose down
 # Baza od nowa:  docker compose down -v   (kasuje dane!), potem znowu up
+# Zmiana w bazie: nowy plik w database/migrations (np. 002-...sql) – wykona się sam
+#                 przy następnym  docker compose up -d --build
 
 services:
   frontend:
@@ -23,6 +25,7 @@ services:
       - "8000:80"
     volumes:
       - ./backend:/var/www/html
+      - ./database/migrations:/migrations:ro
     depends_on:
       db:
         condition: service_healthy
