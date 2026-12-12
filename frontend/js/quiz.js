@@ -311,14 +311,13 @@ async function loadRatings() {
     if (!result.ok) {
         error.textContent = result.data.errors.join(' ');
         error.hidden = false;
-        return false;
+        return;
     }
 
     error.hidden = true;
     drawRatings(result.data.ratings);
     drawRatingForm(result.data.state, result.data.myRating);
     drawAverage(result.data.ratings.average, result.data.ratings.count);
-    return true;
 }
 
 // Rysuje średnią, paski 5–1 gwiazdek i listę komentarzy

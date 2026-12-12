@@ -130,7 +130,7 @@ async function sendSettings(form, endpoint, data, errorsId, messageId) {
 
     if (result.ok) {
         message.hidden = false;
-        showToast(message.textContent || 'Zapisano zmiany.');
+        showToast(message.textContent);
         return true;
     }
 

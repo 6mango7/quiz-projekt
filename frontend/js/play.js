@@ -390,7 +390,7 @@ function openBracketModal() {
     }
 
     // ostatnia kolumna: Mistrz turnieju
-    const champCol = makeElement('div', 'bracket-round bracket-champion-col');
+    const champCol = makeElement('div', 'bracket-round');
     champCol.appendChild(makeElement('div', 'bracket-round-title', 'Mistrz'));
     const champWrap = makeElement('div', 'bracket-matches');
     const champCard = makeElement('div', 'bracket-champion');
