@@ -10,7 +10,7 @@ Kompleksowy skrypt sprawdzający cały serwis Quizownia:
 - pełny CRUD quizu wraz z wgraniem prawdziwego pliku PNG (multipart/form-data),
   weryfikacją mime_content_type, rozgrywką turniejową, ocenami i walidacją kontaktu,
 - miękkie usuwanie quizu (znika z list, liczników i endpointów, zdjęcie zostaje na dysku,
-  ponowne usunięcie 404, cudzy quiz 403),
+  ponowne usunięcie 404, cudzy quiz 403, dwa równoległe usunięcia: 200 i 404),
 - usunięcie konta razem z quizami i zdjęciami z dysku oraz automatyczne
   posprzątanie po sobie (konta testowe usuwane także po błędzie).
 
@@ -24,11 +24,13 @@ Uruchomienie:
 
 import argparse
 import base64
+import concurrent.futures
 import http.cookiejar
 import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -459,6 +461,9 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
     usuniety_quiz = {}
 
     # drugi quiz ze zdjęciem, który ma zniknąć razem z kontem
+    # osobny quiz bez zdjęcia do dwóch równoległych usunięć
+    rownolegly_quiz_id = None
+
     quiz_konta_id = None
     zdjecie_konta_url = None
     stan_przed_usunieciem_konta = {}
@@ -983,6 +988,42 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
 
                 tester.sprawdz("Ponowne usunięcie tego samego quizu (404)", test_ponowne_usuniecie)
 
+            def test_rownolegle_usuniecie():
+                nonlocal rownolegly_quiz_id
+                status, dane, _ = klient.api(
+                    "save-quiz.php",
+                    {
+                        "id": 0,
+                        "title": f"Quiz do równoległego usunięcia {znacznik}",
+                        "description": "",
+                        "category": pierwsza_kategoria_id,
+                        "options": json.dumps([
+                            {"id": 0, "name": f"Opcja {i}", "image": "none"} for i in range(1, 5)
+                        ]),
+                    },
+                )
+                assert_true(status == 201 and isinstance(dane.get("id"), int), f"Błąd zapisu quizu: {status} {dane}")
+                rownolegly_quiz_id = dane["id"]
+                qid = rownolegly_quiz_id
+
+                # dwa wątki z tą samą sesją startują w tej samej chwili
+                start_razem = threading.Barrier(2)
+
+                def usun():
+                    start_razem.wait(timeout=10)
+                    return klient.api("delete-quiz.php", {"id": qid})[0]
+
+                with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pula:
+                    statusy = sorted(f.result() for f in [pula.submit(usun), pula.submit(usun)])
+                assert_true(statusy == [200, 404], f"Dwa równoległe usunięcia zwróciły {statusy} zamiast [200, 404]")
+
+                s_q, _, _ = klient.api(f"quiz.php?id={qid}")
+                assert_true(s_q == 404, f"Quiz po równoległym usunięciu nadal dostępny (HTTP {s_q})")
+                rownolegly_quiz_id = None
+                return f"quiz id={qid}: jedno żądanie 200, drugie 404, quiz -> 404"
+
+            tester.sprawdz("Dwa równoległe usunięcia tego samego quizu (200 + 404)", test_rownolegle_usuniecie)
+
             if drugie_konto_utworzone:
                 def test_usuniecie_drugiego_konta():
                     nonlocal drugie_konto_utworzone
@@ -1069,6 +1110,11 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
         if utworzony_quiz_id is not None:
             try:
                 klient.api("delete-quiz.php", {"id": utworzony_quiz_id})
+            except Exception:
+                pass
+        if rownolegly_quiz_id is not None:
+            try:
+                klient.api("delete-quiz.php", {"id": rownolegly_quiz_id})
             except Exception:
                 pass
         if konto_utworzone:
