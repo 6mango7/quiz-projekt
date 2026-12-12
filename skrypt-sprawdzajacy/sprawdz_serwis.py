@@ -497,9 +497,15 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
         assert_true(raw_img == MINIMAL_PNG, "Pobrany plik PNG różni się od wgranego")
         return quiz_id, zdjecie_url
 
-    def id_quizow_z_wyszukiwania(tytul: str):
-        status, dane, _ = klient.api("quizzes.php?search=" + urllib.parse.quote(tytul) + "&limit=50")
-        assert_true(status == 200 and "quizzes" in dane, f"Błąd wyszukiwania „{tytul}”: {status} {dane}")
+    # backend obcina limit do 48, więc o tym, czy quiz jest na liście, decyduje wyszukiwanie po tytule
+    def id_quizow_z_wyszukiwania(tytul: str, sortowanie: str = "new"):
+        status, dane, _ = klient.api(
+            f"quizzes.php?search={urllib.parse.quote(tytul)}&sort={sortowanie}&limit=48"
+        )
+        assert_true(
+            status == 200 and "quizzes" in dane,
+            f"Błąd wyszukiwania „{tytul}” (sort={sortowanie}): {status} {dane}",
+        )
         return [q["id"] for q in dane["quizzes"]]
 
     try:
@@ -832,7 +838,11 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
                     s_q, d_q, _ = klient.api(f"quiz.php?id={qid}")
                     assert_true(s_q == 200, f"Błąd pobrania quizu przed usunięciem: {s_q}")
                     tytul = d_q["quiz"]["title"]
-                    assert_true(qid in id_quizow_z_wyszukiwania(tytul), f"Wyszukiwanie „{tytul}” nie znajduje quizu")
+                    for sortowanie in ("new", "popular", "best"):
+                        assert_true(
+                            qid in id_quizow_z_wyszukiwania(tytul, sortowanie),
+                            f"Wyszukiwanie „{tytul}” (sort={sortowanie}) nie znajduje quizu przed usunięciem",
+                        )
                     _, d_api, _ = klient.api("")
                     _, d_profil, _ = klient.api("profile.php")
 
@@ -857,7 +867,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
                             s_img == 200 and raw_img == MINIMAL_PNG,
                             f"Zdjęcie usuniętego quizu zniknęło z dysku (HTTP {s_img})",
                         )
-                    return f"quiz id={qid} ukryty (404), plik PNG zostaje na dysku"
+                    return f"quiz id={qid} ukryty (404), plik PNG zostaje na dysku, wcześniej znajdowany przy 3 sortowaniach"
 
                 tester.sprawdz("Miękkie usunięcie quizu, zdjęcie zostaje na dysku (/api/delete-quiz.php)", test_miekkie_usuniecie_quizu)
 
@@ -865,16 +875,11 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
                 qid_usuniety = usuniety_quiz["id"]
 
                 def test_usuniety_quiz_poza_listami():
-                    assert_true(
-                        qid_usuniety not in id_quizow_z_wyszukiwania(usuniety_quiz["tytul"]),
-                        f"Usunięty quiz nadal wyszukuje się po tytule „{usuniety_quiz['tytul']}”",
-                    )
+                    # przed usunięciem quiz był znajdowany przy każdym sortowaniu (test wyżej)
                     for sortowanie in ("new", "popular", "best"):
-                        s, d, _ = klient.api(f"quizzes.php?sort={sortowanie}&limit=50")
-                        assert_true(s == 200, f"Błąd listy sort={sortowanie}: {s}")
                         assert_true(
-                            qid_usuniety not in [q["id"] for q in d["quizzes"]],
-                            f"Usunięty quiz nadal jest na liście sort={sortowanie}",
+                            qid_usuniety not in id_quizow_z_wyszukiwania(usuniety_quiz["tytul"], sortowanie),
+                            f"Usunięty quiz nadal wyszukuje się po tytule „{usuniety_quiz['tytul']}” (sort={sortowanie})",
                         )
 
                     _, d_pr, _ = klient.api("profile.php")
@@ -882,7 +887,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
                         qid_usuniety not in [q["id"] for q in d_pr["quizzes"]],
                         "Usunięty quiz nadal jest na liście quizów w profilu autora",
                     )
-                    return "brak w wyszukiwaniu, na listach (3 sortowania) i w profilu autora"
+                    return "brak w wyszukiwaniu po tytule (new, popular, best) i w profilu autora"
 
                 tester.sprawdz("Usunięty quiz znika z /api/quizzes.php i profilu", test_usuniety_quiz_poza_listami)
 
