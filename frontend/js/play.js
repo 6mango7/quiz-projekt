@@ -232,6 +232,9 @@ document.addEventListener('keydown', function (event) {
     if (event.repeat) {
         return; // przytrzymany klawisz nie wybiera kilka razy
     }
+    if (event.target.tagName === 'INPUT') {
+        return; // w wyszukiwarce w nagłówku strzałki i Ctrl+Z działają normalnie, nie sterują grą
+    }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
         event.preventDefault();
         undoChoice();
