@@ -431,7 +431,7 @@ async function openEmojiPicker(index) {
     ];
     let activeCategory = 'all';
 
-    function renderGrid() {
+    function drawGrid() {
         grid.innerHTML = '';
         for (let i = 0; i < emojiCodes.length; i++) {
             const code = emojiCodes[i];
@@ -462,22 +462,22 @@ async function openEmojiPicker(index) {
     }
 
     for (let i = 0; i < categories.length; i++) {
-        const cat = categories[i];
-        const btn = makeElement('button', cat.id === 'all' ? 'emoji-filter active' : 'emoji-filter', cat.label);
-        btn.type = 'button';
-        btn.onclick = function () {
-            activeCategory = cat.id;
+        const category = categories[i];
+        const button = makeElement('button', category.id === 'all' ? 'emoji-filter active' : 'emoji-filter', category.label);
+        button.type = 'button';
+        button.onclick = function () {
+            activeCategory = category.id;
             const allButtons = filters.querySelectorAll('.emoji-filter');
             for (let j = 0; j < allButtons.length; j++) {
                 allButtons[j].classList.remove('active');
             }
-            btn.classList.add('active');
-            renderGrid();
+            button.classList.add('active');
+            drawGrid();
         };
-        filters.appendChild(btn);
+        filters.appendChild(button);
     }
 
-    renderGrid();
+    drawGrid();
 }
 
 // ============================================================
