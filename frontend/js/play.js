@@ -73,21 +73,21 @@ async function startGame() {
 function showPair() {
     const roundBadge = document.getElementById('round-name');
     const question = document.getElementById('game-question');
+    const duelText = document.getElementById('duel-text');
     const name = roundName(round.length);
     roundBadge.textContent = name;
+    duelText.textContent = 'pojedynek ' + (pair / 2 + 1) + ' z ' + round.length / 2;
 
     if (round.length === 2) {
         roundBadge.className = 'chip final';
         question.textContent = 'Wielki finał! Co wygrywa?';
-        document.getElementById('duel-text').textContent = 'ostatni wybór!';
+        duelText.textContent = 'ostatni wybór!';
     } else if (round.length === 4) {
         roundBadge.className = 'chip semi';
         question.textContent = 'Półfinał – co przechodzi do finału?';
-        document.getElementById('duel-text').textContent = 'pojedynek ' + (pair / 2 + 1) + ' z ' + round.length / 2;
     } else {
         roundBadge.className = 'chip';
         question.textContent = 'Co wybierasz?';
-        document.getElementById('duel-text').textContent = 'pojedynek ' + (pair / 2 + 1) + ' z ' + round.length / 2;
     }
 
     // krótki baner przy przejściu do nowej rundy (np. ćwierćfinał -> półfinał -> finał)
