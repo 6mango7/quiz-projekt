@@ -9,8 +9,8 @@ Kompleksowy skrypt sprawdzający cały serwis Quizownia:
 - pełny cykl konta (rejestracja, duplikaty, logowanie, ustawienia, zmiana hasła),
 - pełny CRUD quizu wraz z wgraniem prawdziwego pliku PNG (multipart/form-data),
   weryfikacją mime_content_type, rozgrywką turniejową, ocenami i walidacją kontaktu,
-- miękkie usuwanie quizu (znika z list, liczników i endpointów, zdjęcie zostaje na dysku,
-  ponowne usunięcie 404, cudzy quiz 403, dwa równoległe usunięcia: 200 i 404),
+- miękkie usuwanie quizu (znika z wyszukiwania, liczników i endpointów, zdjęcie zostaje
+  na dysku, ponowne usunięcie 404, cudzy quiz 403, dwa równoległe usunięcia: 200 i 404),
 - usunięcie konta razem z quizami i zdjęciami z dysku oraz automatyczne
   posprzątanie po sobie (konta testowe usuwane także po błędzie).
 
@@ -502,7 +502,12 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
         assert_true(raw_img == MINIMAL_PNG, "Pobrany plik PNG różni się od wgranego")
         return quiz_id, zdjecie_url
 
-    # backend obcina limit do 48, więc o tym, czy quiz jest na liście, decyduje wyszukiwanie po tytule
+    # cztery opcje bez obrazków - do quizów, w których zdjęcie nie jest potrzebne
+    opcje_bez_obrazkow = json.dumps([
+        {"id": 0, "name": f"Opcja {i}", "image": "none"} for i in range(1, 5)
+    ])
+
+    # lista zwraca najwyżej 48 quizów, więc quiz testowy szukamy po tytule
     def id_quizow_z_wyszukiwania(tytul: str, sortowanie: str = "new"):
         status, dane, _ = klient.api(
             f"quizzes.php?search={urllib.parse.quote(tytul)}&sort={sortowanie}&limit=48"
@@ -797,9 +802,9 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
             # ------------------------------------------------------------------
             # 8. Miękkie usuwanie quizu (data_usuniecia, zdjęcia zostają na dysku)
             # ------------------------------------------------------------------
-            if utworzony_quiz_id is not None:
-                tester.sekcja("8. Miękkie usuwanie quizu")
+            tester.sekcja("8. Miękkie usuwanie quizu")
 
+            if utworzony_quiz_id is not None:
                 def test_cudzy_quiz_403():
                     nonlocal drugie_konto_utworzone
                     status, dane, _ = klient_oceniajacy.api(
@@ -872,7 +877,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
                             s_img == 200 and raw_img == MINIMAL_PNG,
                             f"Zdjęcie usuniętego quizu zniknęło z dysku (HTTP {s_img})",
                         )
-                    return f"quiz id={qid} ukryty (404), plik PNG zostaje na dysku, wcześniej znajdowany przy 3 sortowaniach"
+                    return f"quiz id={qid}: wyszukiwany przy 3 sortowaniach -> 404, PNG zostaje na dysku"
 
                 tester.sprawdz("Miękkie usunięcie quizu, zdjęcie zostaje na dysku (/api/delete-quiz.php)", test_miekkie_usuniecie_quizu)
 
@@ -921,10 +926,6 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
                         {"winner": o[2], "loser": o[3]},
                         {"winner": o[0], "loser": o[2]},
                     ]
-                    opcje_edycji = json.dumps([
-                        {"id": 0, "name": f"Opcja {i}", "image": "none"} for i in range(1, 5)
-                    ])
-
                     def statusy(qid):
                         wyniki = {
                             "quiz.php": klient.api(f"quiz.php?id={qid}")[0],
@@ -939,7 +940,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
                                     "title": "Edycja usuniętego quizu",
                                     "description": "",
                                     "category": pierwsza_kategoria_id,
-                                    "options": opcje_edycji,
+                                    "options": opcje_bez_obrazkow,
                                 },
                             )[0],
                         }
@@ -997,9 +998,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
                         "title": f"Quiz do równoległego usunięcia {znacznik}",
                         "description": "",
                         "category": pierwsza_kategoria_id,
-                        "options": json.dumps([
-                            {"id": 0, "name": f"Opcja {i}", "image": "none"} for i in range(1, 5)
-                        ]),
+                        "options": opcje_bez_obrazkow,
                     },
                 )
                 assert_true(status == 201 and isinstance(dane.get("id"), int), f"Błąd zapisu quizu: {status} {dane}")
