@@ -11,7 +11,8 @@ Kompleksowy skrypt sprawdzający cały serwis Quizownia:
   weryfikacją mime_content_type, rozgrywką turniejową, ocenami i walidacją kontaktu,
 - miękkie usuwanie quizu (znika z list, liczników i endpointów, zdjęcie zostaje na dysku,
   ponowne usunięcie 404, cudzy quiz 403),
-- automatyczne posprzątanie po sobie (konta testowe usuwane także po błędzie).
+- usunięcie konta razem z quizami i zdjęciami z dysku oraz automatyczne
+  posprzątanie po sobie (konta testowe usuwane także po błędzie).
 
 Wymaga wyłącznie standardowej biblioteki Pythona 3 (zero `pip install`).
 Działa na Windowsie, macOS i Linuxie.
@@ -456,6 +457,11 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
 
     # quiz po miękkim usunięciu i dane do porównania przed/po
     usuniety_quiz = {}
+
+    # drugi quiz ze zdjęciem, który ma zniknąć razem z kontem
+    quiz_konta_id = None
+    zdjecie_konta_url = None
+    stan_przed_usunieciem_konta = {}
 
     def utworz_quiz_ze_zdjeciem(tytul: str):
         """Tworzy quiz z jednym wgranym PNG, zwraca (id quizu, adres zdjęcia)."""
@@ -982,11 +988,31 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
 
                 tester.sprawdz("Usunięcie drugiego konta testowego", test_usuniecie_drugiego_konta)
 
+            # ------------------------------------------------------------------
+            # 9. Usunięcie konta razem z quizami i zdjęciami
+            # ------------------------------------------------------------------
+            tester.sekcja("9. Usunięcie konta razem z quizami i zdjęciami")
+
+            def test_quiz_przed_usunieciem_konta():
+                nonlocal quiz_konta_id, zdjecie_konta_url
+                quiz_konta_id, zdjecie_konta_url = utworz_quiz_ze_zdjeciem(f"Quiz konta do usunięcia {znacznik}")
+                return f"id={quiz_konta_id}, PNG dostępny pod {zdjecie_konta_url}"
+
+            tester.sprawdz("Quiz ze zdjęciem na koncie przed jego usunięciem", test_quiz_przed_usunieciem_konta)
+
             def test_usuniecie_konta():
                 nonlocal konto_utworzone
                 # błędne hasło nie może usunąć konta
                 s_bad, _, _ = klient.api("delete-account.php", {"password": "zle_haslo_123"})
                 assert_true(s_bad == 422, f"Złe hasło przy usuwaniu zwróciło {s_bad} zamiast 422")
+
+                # ile aktywnych quizów ma konto i ile jest w całym serwisie
+                _, d_api, _ = klient.api("")
+                _, d_pr, _ = klient.api("profile.php")
+                stan_przed_usunieciem_konta.update({
+                    "licznik_api": d_api["quizzes"],
+                    "quizy_konta": d_pr["stats"]["quizzes"],
+                })
 
                 status, dane, _ = klient.api("delete-account.php", {"password": aktywne_haslo})
                 assert_true(status == 200, f"Błąd usunięcia konta: {status} {dane}")
@@ -994,9 +1020,39 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
 
                 s_me, d_me, _ = klient.api("me.php")
                 assert_true(s_me == 200 and d_me is None, f"Po usunięciu konta sesja nadal aktywna: {d_me}")
-                return f"złe hasło -> 422, konto {test_login} usunięte, baza czysta"
+                return f"złe hasło -> 422, konto {test_login} usunięte, sesja zakończona"
 
             tester.sprawdz("Usunięcie testowego konta (POST /api/delete-account.php)", test_usuniecie_konta)
+
+            if quiz_konta_id is not None and not konto_utworzone:
+                def test_quizy_i_zdjecia_usunietego_konta():
+                    s_q, _, _ = klient.api(f"quiz.php?id={quiz_konta_id}")
+                    assert_true(s_q == 404, f"Quiz usuniętego konta nadal dostępny (HTTP {s_q})")
+                    s_g, _, _ = klient.api(f"game.php?id={quiz_konta_id}&size=4")
+                    assert_true(s_g == 404, f"Gra w quiz usuniętego konta zwróciła HTTP {s_g} zamiast 404")
+                    assert_true(
+                        quiz_konta_id not in id_quizow_z_wyszukiwania(f"Quiz konta do usunięcia {znacznik}"),
+                        "Quiz usuniętego konta nadal jest w wyszukiwaniu",
+                    )
+                    s_pr, _, _ = klient.api(f"profile.php?user={test_login}")
+                    assert_true(s_pr == 404, f"Profil usuniętego konta zwrócił HTTP {s_pr} zamiast 404")
+
+                    _, d_api, _ = klient.api("")
+                    oczekiwany = stan_przed_usunieciem_konta["licznik_api"] - stan_przed_usunieciem_konta["quizy_konta"]
+                    assert_true(
+                        d_api["quizzes"] == oczekiwany,
+                        f"Licznik w /api/ wynosi {d_api['quizzes']}, oczekiwano {oczekiwany}",
+                    )
+
+                    # delete-account.php usuwa z dysku zdjęcia wszystkich quizów konta,
+                    # także tych usuniętych wcześniej miękko
+                    zdjecia = [zdjecie_konta_url] + ([wgrane_zdjecie_url] if wgrane_zdjecie_url else [])
+                    for url in zdjecia:
+                        s_img, _, _, _ = klient.zapytanie(url, "GET")
+                        assert_true(s_img == 404, f"Zdjęcie {url} zostało na dysku po usunięciu konta (HTTP {s_img})")
+                    return f"quiz -> 404, profil -> 404, licznik -{stan_przed_usunieciem_konta['quizy_konta']}, {len(zdjecia)} PNG usunięte z dysku"
+
+                tester.sprawdz("Quizy i zdjęcia znikają razem z kontem", test_quizy_i_zdjecia_usunietego_konta)
 
     finally:
         # Sprzątanie awaryjne, jeśli któryś test przerwał wcześniej
