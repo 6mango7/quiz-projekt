@@ -8,8 +8,10 @@ Kompleksowy skrypt sprawdzający cały serwis Quizownia:
 - publiczne API (kategorie, sortowania, filtry, stronicowanie, quiz, oceny, profil, gra),
 - pełny cykl konta (rejestracja, duplikaty, logowanie, ustawienia, zmiana hasła),
 - pełny CRUD quizu wraz z wgraniem prawdziwego pliku PNG (multipart/form-data),
-  weryfikacją mime_content_type, rozgrywką turniejową, ocenami, walidacją kontaktu
-  oraz automatycznym posprzątaniem po sobie (usunięcie quizu, zdjęcia i konta).
+  weryfikacją mime_content_type, rozgrywką turniejową, ocenami i walidacją kontaktu,
+- miękkie usuwanie quizu (znika z list, liczników i endpointów, zdjęcie zostaje na dysku,
+  ponowne usunięcie 404, cudzy quiz 403),
+- automatyczne posprzątanie po sobie (konta testowe usuwane także po błędzie).
 
 Wymaga wyłącznie standardowej biblioteki Pythona 3 (zero `pip install`).
 Działa na Windowsie, macOS i Linuxie.
@@ -28,6 +30,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 
@@ -446,6 +449,53 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
     utworzony_quiz_id = None
     wgrane_zdjecie_url = None
 
+    # drugie konto testowe: ocenia quiz i próbuje usunąć cudzy quiz
+    klient_oceniajacy = KlientHTTP(base_url)
+    drugi_login = f"autotest_{znacznik}_b"
+    drugie_konto_utworzone = False
+
+    # quiz po miękkim usunięciu i dane do porównania przed/po
+    usuniety_quiz = {}
+
+    def utworz_quiz_ze_zdjeciem(tytul: str):
+        """Tworzy quiz z jednym wgranym PNG, zwraca (id quizu, adres zdjęcia)."""
+        opcje = [
+            {"id": 0, "name": "Pizza ze zdjęciem", "image": "file"},
+            {"id": 0, "name": "Sushi testowe", "image": "emoji:1f363"},
+            {"id": 0, "name": "Burger testowy", "image": "emoji:1f354"},
+            {"id": 0, "name": "Taco bez obrazka", "image": "none"},
+        ]
+        status, dane, _ = klient.api_multipart(
+            "save-quiz.php",
+            {
+                "id": "0",
+                "title": tytul,
+                "description": "Automatyczny test z wgraniem zdjęcia PNG",
+                "category": str(pierwsza_kategoria_id),
+                "options": json.dumps(opcje),
+            },
+            {"photo0": ("test.png", "image/png", MINIMAL_PNG)},
+        )
+        assert_true(status == 201 and isinstance(dane.get("id"), int), f"Błąd zapisu: {status} {dane}")
+        quiz_id = dane["id"]
+
+        # pobieramy quiz i sprawdzamy, czy wgrany plik PNG jest dostępny przez Apache
+        s_q, d_q, _ = klient.api(f"quiz.php?id={quiz_id}")
+        assert_true(s_q == 200, f"Błąd pobrania nowego quizu: {s_q}")
+        zdjecia = [o["image"] for o in d_q["options"] if o["image"] and o["image"].startswith("api/uploads/")]
+        assert_true(len(zdjecia) == 1, f"Nie znaleziono zapisanego zdjęcia w opcjach: {d_q['options']}")
+        zdjecie_url = "/" + zdjecia[0]
+
+        s_img, nagl, raw_img, _ = klient.zapytanie(zdjecie_url, "GET")
+        assert_true(s_img == 200 and "image/png" in nagl.get("content-type", ""), f"Błąd pobrania zdjęcia: {s_img}")
+        assert_true(raw_img == MINIMAL_PNG, "Pobrany plik PNG różni się od wgranego")
+        return quiz_id, zdjecie_url
+
+    def id_quizow_z_wyszukiwania(tytul: str):
+        status, dane, _ = klient.api("quizzes.php?search=" + urllib.parse.quote(tytul) + "&limit=50")
+        assert_true(status == 200 and "quizzes" in dane, f"Błąd wyszukiwania „{tytul}”: {status} {dane}")
+        return [q["id"] for q in dane["quizzes"]]
+
     try:
         def test_rejestracja_walidacja():
             status, dane, _ = klient.api(
@@ -559,9 +609,9 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
             tester.sprawdz("Zmiana hasła (/api/change-password.php)", test_zmiana_hasla)
 
             # ------------------------------------------------------------------
-            # 7. Quizy, wgrywanie PNG, gra, oceny, uprawnienia, kontakt i sprzątanie
+            # 7. Quizy, wgrywanie PNG, gra, oceny, uprawnienia i kontakt
             # ------------------------------------------------------------------
-            tester.sekcja("7. Quizy, upload zdjęcia PNG, gra, oceny, uprawnienia i sprzątanie")
+            tester.sekcja("7. Quizy, upload zdjęcia PNG, gra, oceny i uprawnienia")
 
             def test_walidacja_edytora_i_falszywe_zdjecie():
                 # za mało opcji (2) i duplikaty
@@ -605,36 +655,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
 
             def test_utworzenie_quizu_ze_zdjeciem():
                 nonlocal utworzony_quiz_id, wgrane_zdjecie_url
-                opcje = [
-                    {"id": 0, "name": "Pizza ze zdjęciem", "image": "file"},
-                    {"id": 0, "name": "Sushi testowe", "image": "emoji:1f363"},
-                    {"id": 0, "name": "Burger testowy", "image": "emoji:1f354"},
-                    {"id": 0, "name": "Taco bez obrazka", "image": "none"},
-                ]
-                status, dane, _ = klient.api_multipart(
-                    "save-quiz.php",
-                    {
-                        "id": "0",
-                        "title": f"Quiz testowy {znacznik}",
-                        "description": "Automatyczny test z wgraniem zdjęcia PNG",
-                        "category": str(pierwsza_kategoria_id),
-                        "options": json.dumps(opcje),
-                    },
-                    {"photo0": ("test.png", "image/png", MINIMAL_PNG)},
-                )
-                assert_true(status == 201 and isinstance(dane.get("id"), int), f"Błąd zapisu: {status} {dane}")
-                utworzony_quiz_id = dane["id"]
-
-                # pobieramy quiz i sprawdzamy, czy wgrany plik PNG jest dostępny przez Apache
-                s_q, d_q, _ = klient.api(f"quiz.php?id={utworzony_quiz_id}")
-                assert_true(s_q == 200, f"Błąd pobrania nowego quizu: {s_q}")
-                zdjecia = [o["image"] for o in d_q["options"] if o["image"] and o["image"].startswith("api/uploads/")]
-                assert_true(len(zdjecia) == 1, f"Nie znaleziono zapisanego zdjęcia w opcjach: {d_q['options']}")
-                wgrane_zdjecie_url = "/" + zdjecia[0]
-
-                s_img, nagl, raw_img, _ = klient.zapytanie(wgrane_zdjecie_url, "GET")
-                assert_true(s_img == 200 and "image/png" in nagl.get("content-type", ""), f"Błąd pobrania zdjęcia: {s_img}")
-                assert_true(raw_img == MINIMAL_PNG, "Pobrany plik PNG różni się od wgranego")
+                utworzony_quiz_id, wgrane_zdjecie_url = utworz_quiz_ze_zdjeciem(f"Quiz testowy {znacznik}")
                 return f"id={utworzony_quiz_id}, PNG dostępny pod {wgrane_zdjecie_url}"
 
             tester.sprawdz("Utworzenie quizu + upload i pobranie zdjęcia PNG", test_utworzenie_quizu_ze_zdjeciem)
@@ -756,23 +777,210 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
 
             tester.sprawdz("Walidacja formularza kontaktowego (POST /api/contact.php)", test_kontakt_walidacja)
 
+            # ------------------------------------------------------------------
+            # 8. Miękkie usuwanie quizu (data_usuniecia, zdjęcia zostają na dysku)
+            # ------------------------------------------------------------------
             if utworzony_quiz_id is not None:
-                def test_usuniecie_quizu_i_zdjecia():
+                tester.sekcja("8. Miękkie usuwanie quizu")
+
+                def test_cudzy_quiz_403():
+                    nonlocal drugie_konto_utworzone
+                    status, dane, _ = klient_oceniajacy.api(
+                        "register.php",
+                        {
+                            "login": drugi_login,
+                            "email": f"{drugi_login}@example.com",
+                            "password": haslo_1,
+                            "repeat_password": haslo_1,
+                        },
+                    )
+                    assert_true(status == 201, f"Błąd rejestracji drugiego konta: {status} {dane}")
+                    drugie_konto_utworzone = True
+
+                    # ocena z drugiego konta - potem sprawdzimy, że znika razem z quizem
+                    s_ocena, d_ocena, _ = klient_oceniajacy.api(
+                        "rate-quiz.php",
+                        {"quiz_id": utworzony_quiz_id, "rating": 4, "comment": "Ocena z drugiego konta"},
+                    )
+                    assert_true(s_ocena == 200, f"Błąd oceny z drugiego konta: {s_ocena} {d_ocena}")
+                    _, d_pr, _ = klient_oceniajacy.api("profile.php")
+                    assert_true(
+                        d_pr["stats"]["ratingsGiven"] == 1
+                        and utworzony_quiz_id in [o["quiz"]["id"] for o in d_pr["ratings"]],
+                        f"Ocena nie pojawiła się w profilu oceniającego: {d_pr['stats']}",
+                    )
+
+                    s_del, _, _ = klient_oceniajacy.api("delete-quiz.php", {"id": utworzony_quiz_id})
+                    assert_true(s_del == 403, f"Usunięcie cudzego quizu zwróciło {s_del} zamiast 403")
+                    s_q, _, _ = klient.api(f"quiz.php?id={utworzony_quiz_id}")
+                    assert_true(s_q == 200, f"Quiz zniknął po odrzuconej próbie usunięcia (HTTP {s_q})")
+                    return f"konto {drugi_login}: usunięcie cudzego quizu -> 403, quiz nadal dostępny"
+
+                tester.sprawdz("Blokada usunięcia cudzego quizu (403, quiz zostaje)", test_cudzy_quiz_403)
+
+                def test_miekkie_usuniecie_quizu():
                     nonlocal utworzony_quiz_id
                     qid = utworzony_quiz_id
+
+                    # stan przed usunięciem: tytuł, opcje, liczniki i wynik wyszukiwania
+                    s_q, d_q, _ = klient.api(f"quiz.php?id={qid}")
+                    assert_true(s_q == 200, f"Błąd pobrania quizu przed usunięciem: {s_q}")
+                    tytul = d_q["quiz"]["title"]
+                    assert_true(qid in id_quizow_z_wyszukiwania(tytul), f"Wyszukiwanie „{tytul}” nie znajduje quizu")
+                    _, d_api, _ = klient.api("")
+                    _, d_profil, _ = klient.api("profile.php")
+
                     status, _, _ = klient.api("delete-quiz.php", {"id": qid})
                     assert_true(status == 200, f"Błąd usunięcia quizu: {status}")
                     utworzony_quiz_id = None
+                    usuniety_quiz.update({
+                        "id": qid,
+                        "tytul": tytul,
+                        "opcje": [o["id"] for o in d_q["options"]],
+                        "licznik_api": d_api["quizzes"],
+                        "licznik_profilu": d_profil["stats"]["quizzes"],
+                    })
 
                     s404, _, _ = klient.api(f"quiz.php?id={qid}")
                     assert_true(s404 == 404, f"Usunięty quiz nadal istnieje (HTTP {s404})")
 
+                    # zdjęcia celowo zostają na dysku, żeby quiz dało się przywrócić
                     if wgrane_zdjecie_url:
-                        s_img, _, _, _ = klient.zapytanie(wgrane_zdjecie_url, "GET")
-                        assert_true(s_img == 404, f"Zdjęcie nie zostało usunięte z dysku (HTTP {s_img})")
-                    return f"quiz id={qid} i plik PNG usunięte z dysku (404)"
+                        s_img, _, raw_img, _ = klient.zapytanie(wgrane_zdjecie_url, "GET")
+                        assert_true(
+                            s_img == 200 and raw_img == MINIMAL_PNG,
+                            f"Zdjęcie usuniętego quizu zniknęło z dysku (HTTP {s_img})",
+                        )
+                    return f"quiz id={qid} ukryty (404), plik PNG zostaje na dysku"
 
-                tester.sprawdz("Usunięcie quizu i sprzątanie zdjęcia z dysku (/api/delete-quiz.php)", test_usuniecie_quizu_i_zdjecia)
+                tester.sprawdz("Miękkie usunięcie quizu, zdjęcie zostaje na dysku (/api/delete-quiz.php)", test_miekkie_usuniecie_quizu)
+
+            if usuniety_quiz:
+                qid_usuniety = usuniety_quiz["id"]
+
+                def test_usuniety_quiz_poza_listami():
+                    assert_true(
+                        qid_usuniety not in id_quizow_z_wyszukiwania(usuniety_quiz["tytul"]),
+                        f"Usunięty quiz nadal wyszukuje się po tytule „{usuniety_quiz['tytul']}”",
+                    )
+                    for sortowanie in ("new", "popular", "best"):
+                        s, d, _ = klient.api(f"quizzes.php?sort={sortowanie}&limit=50")
+                        assert_true(s == 200, f"Błąd listy sort={sortowanie}: {s}")
+                        assert_true(
+                            qid_usuniety not in [q["id"] for q in d["quizzes"]],
+                            f"Usunięty quiz nadal jest na liście sort={sortowanie}",
+                        )
+
+                    _, d_pr, _ = klient.api("profile.php")
+                    assert_true(
+                        qid_usuniety not in [q["id"] for q in d_pr["quizzes"]],
+                        "Usunięty quiz nadal jest na liście quizów w profilu autora",
+                    )
+                    return "brak w wyszukiwaniu, na listach (3 sortowania) i w profilu autora"
+
+                tester.sprawdz("Usunięty quiz znika z /api/quizzes.php i profilu", test_usuniety_quiz_poza_listami)
+
+                def test_liczniki_po_usunieciu():
+                    _, d_api, _ = klient.api("")
+                    _, d_pr, _ = klient.api("profile.php")
+                    przed_api = usuniety_quiz["licznik_api"]
+                    przed_profil = usuniety_quiz["licznik_profilu"]
+                    assert_true(
+                        d_api["quizzes"] == przed_api - 1,
+                        f"Licznik w /api/ zmienił się z {przed_api} na {d_api['quizzes']} zamiast o -1",
+                    )
+                    assert_true(
+                        d_pr["stats"]["quizzes"] == przed_profil - 1,
+                        f"Licznik w profilu zmienił się z {przed_profil} na {d_pr['stats']['quizzes']} zamiast o -1",
+                    )
+                    return f"/api/: {przed_api} -> {d_api['quizzes']}, profil: {przed_profil} -> {d_pr['stats']['quizzes']}"
+
+                tester.sprawdz("Liczniki quizów po usunięciu (/api/ i profil autora)", test_liczniki_po_usunieciu)
+
+                def test_usuniety_quiz_jak_nieistniejacy():
+                    brak_id = 999999
+                    o = usuniety_quiz["opcje"]
+                    pojedynki = [
+                        {"winner": o[0], "loser": o[1]},
+                        {"winner": o[2], "loser": o[3]},
+                        {"winner": o[0], "loser": o[2]},
+                    ]
+                    opcje_edycji = json.dumps([
+                        {"id": 0, "name": f"Opcja {i}", "image": "none"} for i in range(1, 5)
+                    ])
+
+                    def statusy(qid):
+                        wyniki = {
+                            "quiz.php": klient.api(f"quiz.php?id={qid}")[0],
+                            "game.php": klient.api(f"game.php?id={qid}&size=4")[0],
+                            "ratings.php": klient.api(f"ratings.php?quiz_id={qid}")[0],
+                            "finish-quiz.php": klient.api("finish-quiz.php", {"quiz_id": qid, "duels": pojedynki})[0],
+                            "quiz-editor.php": klient.api(f"quiz-editor.php?id={qid}")[0],
+                            "save-quiz.php": klient.api(
+                                "save-quiz.php",
+                                {
+                                    "id": qid,
+                                    "title": "Edycja usuniętego quizu",
+                                    "description": "",
+                                    "category": pierwsza_kategoria_id,
+                                    "options": opcje_edycji,
+                                },
+                            )[0],
+                        }
+                        if drugie_konto_utworzone:
+                            wyniki["rate-quiz.php"] = klient_oceniajacy.api(
+                                "rate-quiz.php", {"quiz_id": qid, "rating": 5}
+                            )[0]
+                            wyniki["delete-rating.php"] = klient_oceniajacy.api(
+                                "delete-rating.php", {"quiz_id": qid}
+                            )[0]
+                        return wyniki
+
+                    usuniety = statusy(qid_usuniety)
+                    nieistniejacy = statusy(brak_id)
+                    rozne = [
+                        f"{ep}: {usuniety[ep]} (brak quizu: {nieistniejacy[ep]})"
+                        for ep in usuniety
+                        if usuniety[ep] != 404 or nieistniejacy[ep] != 404
+                    ]
+                    assert_true(not rozne, "Usunięty quiz nie zwraca 404 jak nieistniejący: " + ", ".join(rozne))
+                    return f"{len(usuniety)} endpointów -> 404, tak samo jak dla id={brak_id}"
+
+                tester.sprawdz("Usunięty quiz zachowuje się jak nieistniejący (404)", test_usuniety_quiz_jak_nieistniejacy)
+
+                if drugie_konto_utworzone:
+                    def test_ocena_usunietego_quizu_ukryta():
+                        _, d_pr, _ = klient_oceniajacy.api("profile.php")
+                        assert_true(
+                            qid_usuniety not in [o["quiz"]["id"] for o in d_pr["ratings"]],
+                            "Ocena usuniętego quizu nadal widoczna w profilu oceniającego",
+                        )
+                        assert_true(
+                            d_pr["stats"]["ratingsGiven"] == 0,
+                            f"Licznik wystawionych ocen nadal liczy usunięty quiz ({d_pr['stats']['ratingsGiven']})",
+                        )
+                        return "ocena znika z listy i licznika w profilu oceniającego"
+
+                    tester.sprawdz("Ocena usuniętego quizu ukryta w profilu oceniającego", test_ocena_usunietego_quizu_ukryta)
+
+                def test_ponowne_usuniecie():
+                    s_drugie, _, _ = klient.api("delete-quiz.php", {"id": qid_usuniety})
+                    assert_true(s_drugie == 404, f"Drugie usunięcie zwróciło {s_drugie} zamiast 404")
+                    s_brak, _, _ = klient.api("delete-quiz.php", {"id": 999999})
+                    assert_true(s_brak == 404, f"Usunięcie nieistniejącego quizu zwróciło {s_brak} zamiast 404")
+                    return "drugie usunięcie -> 404, nieistniejące id -> 404"
+
+                tester.sprawdz("Ponowne usunięcie tego samego quizu (404)", test_ponowne_usuniecie)
+
+            if drugie_konto_utworzone:
+                def test_usuniecie_drugiego_konta():
+                    nonlocal drugie_konto_utworzone
+                    status, dane, _ = klient_oceniajacy.api("delete-account.php", {"password": haslo_1})
+                    assert_true(status == 200, f"Błąd usunięcia drugiego konta: {status} {dane}")
+                    drugie_konto_utworzone = False
+                    return f"konto {drugi_login} usunięte"
+
+                tester.sprawdz("Usunięcie drugiego konta testowego", test_usuniecie_drugiego_konta)
 
             def test_usuniecie_konta():
                 nonlocal konto_utworzone
@@ -792,12 +1000,18 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
 
     finally:
         # Sprzątanie awaryjne, jeśli któryś test przerwał wcześniej
+        if drugie_konto_utworzone:
+            try:
+                klient_oceniajacy.api("delete-account.php", {"password": haslo_1})
+            except Exception:
+                pass
         if utworzony_quiz_id is not None:
             try:
                 klient.api("delete-quiz.php", {"id": utworzony_quiz_id})
             except Exception:
                 pass
         if konto_utworzone:
+            # usunięcie konta usuwa też jego quizy (także miękko usunięte) i ich zdjęcia
             try:
                 klient.api("delete-account.php", {"password": aktywne_haslo})
             except Exception:
