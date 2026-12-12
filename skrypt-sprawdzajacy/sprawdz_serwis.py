@@ -460,10 +460,10 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
     # quiz po miękkim usunięciu i dane do porównania przed/po
     usuniety_quiz = {}
 
-    # drugi quiz ze zdjęciem, który ma zniknąć razem z kontem
     # osobny quiz bez zdjęcia do dwóch równoległych usunięć
     rownolegly_quiz_id = None
 
+    # drugi quiz ze zdjęciem, który ma zniknąć razem z kontem
     quiz_konta_id = None
     zdjecie_konta_url = None
     stan_przed_usunieciem_konta = {}
@@ -1006,21 +1006,30 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
                 rownolegly_quiz_id = dane["id"]
                 qid = rownolegly_quiz_id
 
-                # dwa wątki z tą samą sesją startują w tej samej chwili
+                # każdy wątek ma osobną sesję tego samego konta - PHP blokuje plik sesji
+                # na czas żądania, więc przy wspólnej sesji żądania szłyby po kolei
+                klienci = []
+                for _ in range(2):
+                    klient_watku = KlientHTTP(base_url)
+                    s_log, d_log, _ = klient_watku.api("login.php", {"login": test_login, "password": aktywne_haslo})
+                    assert_true(s_log == 200, f"Błąd logowania dodatkowego klienta: {s_log} {d_log}")
+                    klienci.append(klient_watku)
+
+                # oba wątki startują w tej samej chwili
                 start_razem = threading.Barrier(2)
 
-                def usun():
+                def usun(klient_watku):
                     start_razem.wait(timeout=10)
-                    return klient.api("delete-quiz.php", {"id": qid})[0]
+                    return klient_watku.api("delete-quiz.php", {"id": qid})[0]
 
                 with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pula:
-                    statusy = sorted(f.result() for f in [pula.submit(usun), pula.submit(usun)])
+                    statusy = sorted(pula.map(usun, klienci))
                 assert_true(statusy == [200, 404], f"Dwa równoległe usunięcia zwróciły {statusy} zamiast [200, 404]")
 
                 s_q, _, _ = klient.api(f"quiz.php?id={qid}")
                 assert_true(s_q == 404, f"Quiz po równoległym usunięciu nadal dostępny (HTTP {s_q})")
                 rownolegly_quiz_id = None
-                return f"quiz id={qid}: jedno żądanie 200, drugie 404, quiz -> 404"
+                return f"quiz id={qid}, dwie osobne sesje: jedno żądanie 200, drugie 404, quiz -> 404"
 
             tester.sprawdz("Dwa równoległe usunięcia tego samego quizu (200 + 404)", test_rownolegle_usuniecie)
 
