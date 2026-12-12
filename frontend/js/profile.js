@@ -57,9 +57,7 @@ function drawProfile(data) {
     document.title = user.login + ' – profil – Quizownia';
     applyAvatar(document.getElementById('avatar'), user.login);
     const banner = document.getElementById('profile-banner');
-    if (banner) {
-        banner.className = 'profile-banner ' + avatarColorClass(user.login).replace('avatar-', 'banner-');
-    }
+    banner.className = 'profile-banner ' + avatarColorClass(user.login).replace('avatar-', 'banner-');
     document.getElementById('profile-login').textContent = user.login;
     document.getElementById('member-since').textContent = 'Na Quizowni od ' + formatDate(user.registeredAt);
 

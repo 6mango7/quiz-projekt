@@ -58,12 +58,9 @@ document.getElementById('register-form').onsubmit = function (event) {
 bindPasswordStrength('register-password', 'register-strength');
 
 // Jedno kliknięcie wypełnia konto testowe demo / demo1234
-const fillDemoButton = document.getElementById('fill-demo');
-if (fillDemoButton) {
-    fillDemoButton.onclick = function () {
-        document.getElementById('login-user').value = 'demo';
-        document.getElementById('login-password').value = 'demo1234';
-        showToast('Wypełniono dane konta testowego demo.', 'info');
-        document.querySelector('#login-form button[type=submit]').focus();
-    };
-}
+document.getElementById('fill-demo').onclick = function () {
+    document.getElementById('login-user').value = 'demo';
+    document.getElementById('login-password').value = 'demo1234';
+    showToast('Wypełniono dane konta testowego demo.', 'info');
+    document.querySelector('#login-form button[type=submit]').focus();
+};

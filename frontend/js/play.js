@@ -106,9 +106,6 @@ function showPair() {
 
 function showRoundBanner(text) {
     const banner = document.getElementById('round-banner');
-    if (!banner) {
-        return;
-    }
     banner.textContent = text;
     banner.hidden = false;
     banner.classList.remove('show');

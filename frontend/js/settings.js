@@ -105,10 +105,7 @@ document.getElementById('password-form').onsubmit = async function (event) {
     // po udanej zmianie czyścimy pola z hasłami
     if (saved) {
         form.reset();
-        const strength = document.getElementById('settings-strength');
-        if (strength) {
-            strength.hidden = true;
-        }
+        document.getElementById('settings-strength').hidden = true;
     }
 };
 
