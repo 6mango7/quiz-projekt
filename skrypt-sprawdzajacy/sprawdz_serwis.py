@@ -1127,11 +1127,17 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
             except Exception:
                 pass
         if konto_utworzone:
-            # usunięcie konta usuwa też jego quizy (także miękko usunięte) i ich zdjęcia
-            try:
-                klient.api("delete-account.php", {"password": aktywne_haslo})
-            except Exception:
-                pass
+            # usunięcie konta usuwa też jego quizy (także miękko usunięte) i ich zdjęcia;
+            # logujemy się od nowa, bo test mógł przerwać po wylogowaniu albo w trakcie zmiany hasła
+            for haslo in dict.fromkeys((aktywne_haslo, haslo_1, haslo_2)):
+                try:
+                    klient_sprzatajacy = KlientHTTP(base_url)
+                    s_log, _, _ = klient_sprzatajacy.api("login.php", {"login": test_login, "password": haslo})
+                    if s_log == 200:
+                        klient_sprzatajacy.api("delete-account.php", {"password": haslo})
+                        break
+                except Exception:
+                    pass
 
     # ------------------------------------------------------------------
     # Podsumowanie
