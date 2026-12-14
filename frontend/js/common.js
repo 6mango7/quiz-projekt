@@ -119,7 +119,7 @@ function makeLink(href, text, className) {
     return link;
 }
 
-// Wersję bierzemy z adresu tego skryptu (common.js?v=18), żeby nie wpisywać jej drugi raz.
+// Wersję bierzemy z adresu tego skryptu (common.js?v=...), żeby nie wpisywać jej drugi raz.
 const ICONS_URL = '/img/icons.svg?v=' + new URL(document.currentScript.src).searchParams.get('v');
 
 // Ikona z img/icons.svg, np. makeIcon('eye', 'small'). W PHP to samo robi svgIcon().

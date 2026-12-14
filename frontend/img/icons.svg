@@ -10,9 +10,11 @@
         Wspólny wygląd (brak wypełnienia, kreska w kolorze tekstu, grubość 2,
         zaokrąglone końce) jest ustawiony raz w css/base.css przy klasie .icon.
         Dzięki currentColor ikona ma kolor tekstu, więc sama zmienia się w ciemnym motywie.
+
+        Większość ikon pochodzi z Feather Icons (MIT, feathericons.com) i Lucide (ISC, lucide.dev), część jest lekko przerobiona, bracket i sun są narysowane od nowa.
     -->
 
-    <!-- ========== NAGŁÓWEK I MOTYW ========== -->
+    <!-- nagłówek i motyw -->
 
     <!-- trzy kreski – otwiera menu na telefonie (nagłówek) -->
     <symbol id="menu" viewBox="0 0 24 24">
@@ -56,7 +58,7 @@
         <polyline points="6 9 12 15 18 9"/>
     </symbol>
 
-    <!-- ========== PRZYCISKI OGÓLNE ========== -->
+    <!-- przyciski ogólne -->
 
     <!-- plus – „Stwórz quiz” (nagłówek), „Nowy quiz” (profil), „Dodaj” (edytor) -->
     <symbol id="plus" viewBox="0 0 24 24">
@@ -103,7 +105,7 @@
         <line x1="12" y1="8" x2="12.01" y2="8"/>
     </symbol>
 
-    <!-- ========== GRA ========== -->
+    <!-- gra -->
 
     <!-- pełny trójkąt – „Graj” (strona quizu) -->
     <symbol id="play" viewBox="0 0 24 24">
@@ -161,7 +163,7 @@
         <path d="M12 12h8"/>
     </symbol>
 
-    <!-- ========== FORMULARZE I EDYTOR ========== -->
+    <!-- formularze i edytor -->
 
     <!-- oko – pokaż hasło (logowanie, ustawienia) -->
     <symbol id="eye" viewBox="0 0 24 24">
@@ -198,7 +200,7 @@
         <polyline points="19 12 12 19 5 12"/>
     </symbol>
 
-    <!-- ========== KONTAKT ========== -->
+    <!-- kontakt -->
 
     <!-- koperta – adres e-mail (kontakt) -->
     <symbol id="mail" viewBox="0 0 24 24">
@@ -217,7 +219,7 @@
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
     </symbol>
 
-    <!-- ========== PROFIL ========== -->
+    <!-- profil -->
 
     <!-- warstwy – liczba quizów (profil) -->
     <symbol id="layers" viewBox="0 0 24 24">

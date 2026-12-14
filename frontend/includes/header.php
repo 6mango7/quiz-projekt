@@ -4,9 +4,9 @@
     //   $title – tytuł w karcie przeglądarki, np. 'Quizy'
     //   $page  – nazwa pliku strony, np. 'quizzes.php' (do podświetlenia linku w menu)
 
-    // Wersja dopisywana do adresów CSS, JS i ikon (?v=18) – bez niej przeglądarka bierze stare pliki z cache.
+    // Wersja dopisywana do adresów CSS, JS i ikon (?v=...) – bez niej przeglądarka bierze stare pliki z cache.
     // Po zmianie w CSS, JS albo ikonach zwiększ o 1.
-    $version = 18;
+    $version = 19;
 
     // funkcja svgIcon() do wstawiania ikon
     require __DIR__ . '/icons.php';
@@ -19,10 +19,6 @@
     <meta name="description" content="Quizownia – quizy w formie turnieju „to czy to?”. Wybieraj lepszą opcję, aż zostanie jedna.">
     <title><?php echo $title; ?> – Quizownia</title>
     <link rel="icon" href="/img/logo.svg">
-    <!-- czcionka Figtree z Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
     <!-- base.css musi być pierwszy -->
     <link rel="stylesheet" href="/css/base.css?v=<?php echo $version; ?>">
     <link rel="stylesheet" href="/css/header.css?v=<?php echo $version; ?>">
