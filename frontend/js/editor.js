@@ -1,16 +1,5 @@
-// Edytor quizu: nowy quiz (editor.php) albo edycja istniejącego (editor.php?id=5).
-// Tylko dla zalogowanych.
-// Dane: categories.php, quiz-editor.php?id=5 (edycja), zapis: save-quiz.php, usunięcie: delete-quiz.php.
-//
-// Lista opcji w edytorze – jedna opcja wygląda tak:
-// {
-//   id: 0,            // 0 – nowa opcja, liczba – opcja zapisana już w bazie
-//   name: "pizza",
-//   image: "none",    // "none" – bez obrazka, "keep" – zostaw obrazek z bazy,
-//                     // "emoji:1f355" – wybrane emoji, "file" – nowe zdjęcie z dysku
-//   file: null,       // wybrany plik ze zdjęciem (tylko gdy image === "file")
-//   preview: null     // adres obrazka do podglądu albo null
-// }
+// Edytor quizu: editor.php (nowy) albo editor.php?id=5 (edycja), tylko dla zalogowanych.
+// Jedna opcja: { id: 0 dla nowej, name, image: "none" | "keep" | "emoji:1f355" | "file", file, preview }
 let options = [];
 
 const quizId = getParam('id'); // pusty napis = nowy quiz
@@ -83,9 +72,7 @@ async function loadEditor() {
     document.getElementById('editor').hidden = false;
 }
 
-// Wpisuje dane quizu do formularza (tryb edycji).
-// quiz wygląda np. tak: { id: 1, title: "...", description: "..." albo null, category: { id: 1, name: "jedzenie" },
-//                         options: [{ id: 5, name: "pizza", image: "img/emoji/1f355.svg" }, ...] }
+// Wpisuje dane quizu do formularza (tryb edycji)
 function fillEditor(quiz) {
     document.title = 'Edycja: ' + quiz.title + ' – Quizownia';
     document.getElementById('editor-heading').textContent = 'Edycja quizu';
@@ -108,10 +95,6 @@ function fillEditor(quiz) {
         }
     }
 }
-
-// ============================================================
-//  LISTA OPCJI
-// ============================================================
 
 // Rysuje całą listę opcji od nowa na podstawie tablicy options
 function drawOptions() {
@@ -228,7 +211,6 @@ function makeOptionRow(index) {
     };
     row.appendChild(name);
 
-    // przyciski
     const buttons = makeElement('div', 'option-buttons');
 
     buttons.appendChild(makeSmallButton('button ghost small', 'Emoji', function () {
@@ -263,7 +245,7 @@ function makeOptionRow(index) {
         moveOption(index, 1);
     }));
     buttons.appendChild(makeIconButton('icon-button small danger', 'x', 'Usuń opcję ' + (index + 1), function () {
-        options.splice(index, 1); // usuwa 1 element z miejsca index
+        options.splice(index, 1);
         markDirty();
         drawOptions();
     }));
@@ -363,10 +345,6 @@ function choosePhoto(index, file) {
     markDirty();
     drawOptions();
 }
-
-// ============================================================
-//  WYBÓR EMOJI
-// ============================================================
 
 // Przypisuje kod emoji (z Unicode) do prostej kategorii w oknie wyboru
 function emojiCategory(code) {
@@ -479,10 +457,6 @@ async function openEmojiPicker(index) {
 
     drawGrid();
 }
-
-// ============================================================
-//  ZAPIS I USUNIĘCIE
-// ============================================================
 
 // Zapis quizu – wysyłamy formularz (FormData), bo mogą być w nim zdjęcia
 document.getElementById('editor-form').onsubmit = async function (event) {

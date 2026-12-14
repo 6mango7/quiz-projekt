@@ -1,10 +1,4 @@
-// Funkcje wspólne dla wielu stron: formatowanie tekstu, rysowanie kart quizów,
-// komunikaty o błędach, okienko (modal) i strona "nie ma takiej strony".
-// Plik jest dołączony na każdej stronie (includes/footer.php) przed skryptem strony.
-
-// ============================================================
-//  TEKSTY I LICZBY
-// ============================================================
+// Funkcje wspólne dla wszystkich stron. Dołączany przed skryptem strony (includes/footer.php).
 
 // Zwraca słowo w dobrej formie, np.
 // plural(1, 'quiz', 'quizy', 'quizów') -> 'quiz'
@@ -79,10 +73,8 @@ function roundName(count) {
     return '1/' + count / 2 + ' finału';
 }
 
-// Zamienia adres obrazka z bazy na adres, który działa na każdej stronie.
-// W bazie adresy są zapisane bez ukośnika na początku, np. "img/emoji/1f355.svg"
-// albo "api/uploads/abc.jpg", więc dopisujemy "/" z przodu.
-// Podgląd zdjęcia z dysku w edytorze ma adres "blob:..." – ten zostawiamy bez zmian.
+// W bazie adresy obrazków są bez "/" na początku (np. "img/emoji/1f355.svg"), więc go dopisujemy.
+// Podgląd z edytora ("blob:...") zostawiamy bez zmian.
 function imageUrl(path) {
     if (path.startsWith('blob:') || path.startsWith('/')) {
         return path;
@@ -104,14 +96,8 @@ function getParam(name) {
     return value;
 }
 
-// ============================================================
-//  TWORZENIE ELEMENTÓW
-// ============================================================
-
-// Tworzy element HTML z klasą i tekstem, np. makeElement('span', 'chip', 'jedzenie')
-// daje <span class="chip">jedzenie</span>. className i text są opcjonalne.
-// Tekst wstawiamy przez textContent – dzięki temu tekst wpisany przez użytkownika
-// nigdy nie zostanie potraktowany jak kod HTML.
+// makeElement('span', 'chip', 'jedzenie') -> <span class="chip">jedzenie</span>
+// Tekst idzie przez textContent, więc to, co wpisze użytkownik, nie zamieni się w HTML.
 function makeElement(tag, className, text) {
     const element = document.createElement(tag);
 
@@ -133,28 +119,10 @@ function makeLink(href, text, className) {
     return link;
 }
 
-// ============================================================
-//  IKONY SVG I KOLORY AWATARÓW
-// ============================================================
+// Wersję bierzemy z adresu tego skryptu (common.js?v=...), żeby nie wpisywać jej drugi raz.
+const ICONS_URL = '/img/icons.svg?v=' + new URL(document.currentScript.src).searchParams.get('v');
 
-const SVG_ICONS = {
-    'menu':       '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
-    'x':          '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
-    'moon':       '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
-    'sun':        '<circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/>',
-    'edit':       '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',
-    'link':       '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
-    'check':      '<polyline points="20 6 9 17 4 12"/>',
-    'lock':       '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
-    'arrow-up':   '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
-    'arrow-down': '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>',
-    'eye':        '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
-    'eye-off':    '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>',
-    'grip':       '<circle cx="9" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.2" fill="currentColor" stroke="none"/>',
-    'info':       '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
-};
-
-// Tworzy ikonę SVG ze słownika SVG_ICONS
+// Ikona z img/icons.svg, np. makeIcon('eye', 'small'). W PHP to samo robi svgIcon().
 function makeIcon(name, extraClass) {
     let classes = 'icon';
     if (extraClass) {
@@ -162,9 +130,7 @@ function makeIcon(name, extraClass) {
     }
 
     const box = document.createElement('span');
-    box.innerHTML = '<svg class="' + classes + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-        + (SVG_ICONS[name] || '')
-        + '</svg>';
+    box.innerHTML = '<svg class="' + classes + '" aria-hidden="true"><use href="' + ICONS_URL + '#' + name + '"></use></svg>';
     return box.firstElementChild;
 }
 
@@ -256,18 +222,11 @@ function makePageSkeleton() {
     return wrapper;
 }
 
-// ============================================================
-//  KARTY QUIZÓW
-// ============================================================
-
-// Tworzy kartę jednego quizu. Cała karta jest linkiem do strony quizu. Układ:
-// - okładka u góry: dwie większe miniatury opcji z pigułką "czy",
-// - środek: kategoria, tytuł i statystyki (liczba opcji, średnia ocen, liczba gier),
-// - dół: autor i przycisk "Podgląd".
+// Karta quizu – cała jest linkiem do strony quizu.
 function makeQuizCard(quiz) {
     const card = makeLink('/quiz.php?id=' + quiz.id, undefined, 'quiz-card');
 
-    // --- górny pasek z okładką (dwie pierwsze opcje) ---
+    // okładka: dwie pierwsze opcje
     if (quiz.cover.length > 1) {
         const banner = makeElement('div', 'quiz-card-banner');
         banner.setAttribute('aria-hidden', 'true');
@@ -277,7 +236,6 @@ function makeQuizCard(quiz) {
         card.appendChild(banner);
     }
 
-    // --- treść karty ---
     const body = makeElement('div', 'quiz-card-body');
 
     const info = makeElement('div', 'quiz-card-info');
@@ -294,7 +252,7 @@ function makeQuizCard(quiz) {
     info.appendChild(statsLine);
     body.appendChild(info);
 
-    // --- dół karty: autor i "Podgląd" ---
+    // dół karty: autor i "Podgląd"
     const bottom = makeElement('div', 'quiz-card-bottom');
     const author = makeElement('span', 'quiz-card-author');
     author.appendChild(makeAvatar(quiz.author, 'tiny'));
@@ -359,10 +317,6 @@ function drawQuizGrid(container, quizzes, editable, emptyText, linkText, linkHre
     container.appendChild(list);
 }
 
-// ============================================================
-//  BŁĘDY I KOMUNIKATY
-// ============================================================
-
 // Pokazuje listę błędów w czerwonym polu (box to element z klasą "error-box").
 // errors to tablica napisów, np. ["Podaj tytuł", "Wybierz kategorię"].
 // Pusta tablica chowa pole.
@@ -396,9 +350,7 @@ function makeRetry(text, onRetry) {
     return box;
 }
 
-// Zamienia całą treść strony (<main>) na duży komunikat w stylu strony 404,
-// np. gdy w adresie jest quiz albo użytkownik, którego nie ma w bazie.
-// code – duży napis, np. "404"; text – wyjaśnienie; linkHref i linkText – przycisk powrotu
+// Zamienia treść strony na komunikat jak na stronie 404 (np. quiz, którego nie ma w bazie).
 function showPageMessage(code, text, linkHref, linkText) {
     document.title = 'Nie ma takiej strony – Quizownia';
 
@@ -449,10 +401,6 @@ function replaceMain(element) {
     main.appendChild(accountError);
     main.appendChild(element);
 }
-
-// ============================================================
-//  OKIENKO NA ŚRODKU EKRANU (MODAL)
-// ============================================================
 
 let openedModal = null; // otwarte okienko albo null
 
@@ -531,11 +479,7 @@ function confirmModal(title, text, confirmText, onConfirm) {
     openModal(title, content);
 }
 
-// ============================================================
-//  POWIADOMIENIA TOAST, HASŁA I LOSOWY QUIZ
-// ============================================================
-
-// Pływający dymek powiadomienia w prawym dolnym rogu ('success', 'info' albo 'error')
+// Dymek w prawym dolnym rogu, type: 'success', 'info' albo 'error'
 function showToast(message, type) {
     let container = document.getElementById('toast-container');
     if (container === null) {

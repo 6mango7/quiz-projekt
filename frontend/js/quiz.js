@@ -13,18 +13,7 @@ function startPage(user) {
     loadQuiz();
 }
 
-// ============================================================
-//  QUIZ
-// ============================================================
-
-// Wczytuje quiz. Dane z quiz.php?id=5 wyglądają np. tak:
-// {
-//   quiz:    { id: 5, title: "...", description: "..." albo null, category: { id: 1, name: "jedzenie" },
-//              author: "demo", createdAt: "2026-11-03 12:00:00", mine: false },
-//   stats:   { plays: 3240, average: 4.3 },
-//   sizes:   [4, 8, 16],                  // możliwe rozmiary turnieju
-//   options: [{ id, name, image, wins, duels, titles, winRate }, ...]   // ranking, od najlepszej
-// }
+// Wczytuje quiz: quiz.php?id=5 zwraca { quiz, stats, sizes, options } (options to ranking od najlepszej)
 async function loadQuiz() {
     const status = document.getElementById('quiz-status');
     status.innerHTML = '';
@@ -116,12 +105,7 @@ document.getElementById('copy-link').onclick = async function () {
     }
 };
 
-// ============================================================
-//  ROZMIAR TURNIEJU, DUŻA KARTA I PRZYCISK "GRAJ"
-// ============================================================
-
-// Rysuje dużą kartę z dwiema pierwszymi opcjami, kafelki z rozmiarami turnieju
-// i napis "Najczęściej wygrywa...". sizes to tablica od najmniejszego, np. [4, 8, 16, 32]
+// Duża karta, kafelki z rozmiarami turnieju i napis "Najczęściej wygrywa..."
 function drawPlayPanel(sizes) {
     const preview = document.getElementById('preview');
     preview.innerHTML = '';
@@ -201,14 +185,7 @@ document.getElementById('play-button').onclick = function () {
     location.href = '/play.php?id=' + quizId + '&size=' + selectedSize;
 };
 
-// ============================================================
-//  RANKING
-// ============================================================
-
-// Rysuje wiersze rankingu: 10 najlepszych albo wszystkie.
-// Jedna opcja wygląda np. tak:
-// { id: 5, name: "pizza", image: "img/emoji/1f355.svg", wins: 120, duels: 150, winRate: 80, titles: 812 }
-// winRate – procent wygranych pojedynków albo null, gdy opcja jeszcze nie grała
+// Wiersze rankingu: 10 najlepszych albo wszystkie. winRate = null, gdy opcja jeszcze nie grała
 function drawRanking() {
     const rows = document.getElementById('ranking-rows');
     rows.innerHTML = '';
@@ -246,7 +223,7 @@ function makePreviewOption(option) {
     return box;
 }
 
-// Jeden wiersz rankingu: miejsce (podium 1–3), obrazek, nazwa, pasek win-rate i statystyki
+// Jeden wiersz rankingu
 function makeRankingRow(option, place) {
     const row = makeElement('li', 'ranking-row');
 
@@ -293,17 +270,8 @@ function makeBar(percent) {
     return bar;
 }
 
-// ============================================================
-//  OCENY I KOMENTARZE
-// ============================================================
-
-// Wczytuje oceny. Dane z ratings.php?quiz_id=5 wyglądają np. tak:
-// {
-//   ratings: { average: 4.3, count: 12, distribution: { 1: 0, 2: 1, 3: 2, 4: 4, 5: 5 },
-//              list: [{ login: "ania", rating: 5, comment: "Super!", createdAt: "2026-11-20 14:03:00" }] },
-//   state: "guest" (niezalogowany), "own" (autor quizu) albo "user" (może oceniać),
-//   myRating: { rating: 4, comment: "Fajny!" } albo null
-// }
+// Wczytuje oceny: ratings.php zwraca { ratings, state, myRating },
+// state: "guest" (niezalogowany), "own" (autor) albo "user" (może oceniać)
 async function loadRatings() {
     const result = await api('ratings.php?quiz_id=' + encodeURIComponent(quizId));
     const error = document.getElementById('ratings-error');

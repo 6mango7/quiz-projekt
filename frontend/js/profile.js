@@ -1,14 +1,5 @@
-// Profil użytkownika: profile.php?user=kasia_q (czyjś profil) albo profile.php (mój profil).
-// Pokazuje opis, statystyki, quizy tej osoby i jej ostatnie oceny.
-//
-// Dane z backendu (profile.php?user=kasia_q) wyglądają np. tak:
-// {
-//   user:    { login: "kasia_q", registeredAt: "2026-06-01 10:00:00", description: "..." albo null },
-//   stats:   { quizzes: 4, plays: 8120, averageReceived: 4.35, ratingsGiven: 12 },
-//   quizzes: [quiz, quiz, ...],      // jak w makeQuizCard (common.js)
-//   ratings: [{ quiz: { id: 1, title: "..." }, rating: 5, comment: "..." albo null, createdAt: "..." }],
-//   own:     true, gdy to profil zalogowanej osoby
-// }
+// Profil: profile.php?user=kasia_q (czyjś) albo profile.php (mój).
+// Backend zwraca { user, stats, quizzes, ratings, own } – own = true na własnym profilu.
 
 // startPage wywołuje header.js, gdy już wie, kto jest zalogowany
 function startPage(user) {
@@ -69,7 +60,6 @@ function drawProfile(data) {
 
     document.getElementById('own-buttons').hidden = !data.own;
 
-    // statystyki
     document.getElementById('quiz-count').textContent = stats.quizzes;
     document.getElementById('play-count').textContent = formatNumber(stats.plays);
     document.getElementById('ratings-given').textContent = stats.ratingsGiven;

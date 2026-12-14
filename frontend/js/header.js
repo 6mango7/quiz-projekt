@@ -1,18 +1,10 @@
-// Nagłówek (na każdej stronie): motyw jasny/ciemny, menu na telefonie, menu konta.
-// Sprawdza też w backendzie (me.php), kto jest zalogowany, i potem wywołuje
-// funkcję startPage(user) ze skryptu otwartej strony – tak każda strona wie,
-// czy ktoś jest zalogowany, zanim zacznie wczytywać swoje dane.
+// Nagłówek: motyw, menu na telefonie, menu konta. Pyta me.php, kto jest zalogowany,
+// i dopiero potem wywołuje startPage(user) ze skryptu strony.
 
 // zalogowana osoba, np. { id: 1, login: "demo" }, albo null
 let currentUser = null;
 
-// ============================================================
-//  MOTYW
-// ============================================================
-
-// Ustawia motyw 'light' albo 'dark' i zapamiętuje go w przeglądarce.
-// Ciemny motyw włącza klasa "dark" na <html> (kolory w css/base.css).
-// Wywołuje ją przycisk w nagłówku i przyciski w ustawieniach.
+// Ustawia motyw 'light' albo 'dark' (klasa "dark" na <html>) i zapamiętuje go w localStorage
 function setTheme(theme) {
     if (theme === 'dark') {
         document.documentElement.className = 'dark';
@@ -59,10 +51,6 @@ document.getElementById('theme-button').onclick = function () {
 
 drawThemeButton();
 
-// ============================================================
-//  MENU NA TELEFONIE (przycisk ☰)
-// ============================================================
-
 const menuButton = document.getElementById('menu-button');
 const mainNav = document.getElementById('main-nav');
 
@@ -75,7 +63,6 @@ function openMenu() {
     mainNav.querySelector('a').focus();
 }
 
-// zamyka menu
 function closeMenu() {
     mainNav.classList.remove('open');
     menuButton.setAttribute('aria-expanded', 'false');
@@ -92,10 +79,6 @@ menuButton.onclick = function (event) {
         openMenu();
     }
 };
-
-// ============================================================
-//  MENU KONTA (dla zalogowanych)
-// ============================================================
 
 const accountButton = document.getElementById('account-button');
 const accountDropdown = document.getElementById('account-dropdown');
@@ -115,10 +98,6 @@ document.getElementById('logout-button').onclick = async function () {
     await api('logout.php', {});
     location.href = '/index.php';
 };
-
-// ============================================================
-//  ZAMYKANIE MENU: kliknięcie obok i klawisz Escape
-// ============================================================
 
 document.addEventListener('click', function (event) {
     // kliknięcie poza menu na telefonie i poza przyciskiem ☰
@@ -144,10 +123,6 @@ document.addEventListener('keydown', function (event) {
 
     closeAccountMenu();
 });
-
-// ============================================================
-//  KTO JEST ZALOGOWANY
-// ============================================================
 
 // Pokazuje w nagłówku menu konta zamiast przycisku "Zaloguj się".
 // user wygląda np. tak: { id: 1, login: "demo" }

@@ -1,9 +1,5 @@
--- =========================================================
---  Quizownia – struktura bazy danych (MySQL)
---
---  Plik wgrywa się sam przy pierwszym "docker compose up".
---  Można go też zaimportować ręcznie w phpMyAdmin (zakładka Import).
--- =========================================================
+-- Struktura bazy Quizowni. Wgrywa się sama przy pierwszym "docker compose up"
+-- (albo ręcznie w phpMyAdmin → Import).
 
 SET NAMES utf8mb4;
 

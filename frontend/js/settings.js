@@ -32,10 +32,6 @@ async function loadSettings() {
     document.getElementById('settings').hidden = false;
 }
 
-// ============================================================
-//  MOTYW
-// ============================================================
-
 // Zaznacza przycisk obecnego motywu (setTheme i getTheme są w header.js)
 function drawThemeChoice() {
     const light = document.getElementById('theme-light');
@@ -71,10 +67,6 @@ document.getElementById('theme-dark').onclick = function () {
 // przycisk motywu w nagłówku też zmienia motyw, więc zaznaczenie musi pójść za nim
 document.getElementById('theme-button').addEventListener('click', drawThemeChoice);
 
-// ============================================================
-//  PROFIL (e-mail i opis)
-// ============================================================
-
 // licznik znaków opisu, np. "65/200"
 function countDescription() {
     document.getElementById('description-length').textContent = document.getElementById('description').value.length;
@@ -89,10 +81,6 @@ document.getElementById('profile-form').onsubmit = function (event) {
         description: document.getElementById('description').value,
     }, 'profile-errors', 'profile-message');
 };
-
-// ============================================================
-//  HASŁO
-// ============================================================
 
 document.getElementById('password-form').onsubmit = async function (event) {
     event.preventDefault();
@@ -134,10 +122,6 @@ async function sendSettings(form, endpoint, data, errorsId, messageId) {
     showErrors(errors, result.data.errors);
     return false;
 }
-
-// ============================================================
-//  USUNIĘCIE KONTA
-// ============================================================
 
 // formularz usuwania – najpierw pytamy "na pewno?" w okienku
 document.getElementById('delete-form').onsubmit = function (event) {

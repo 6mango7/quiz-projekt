@@ -35,10 +35,10 @@ npm test
 
 Domyślny adres to `http://localhost:8080`. Zmienna `PLAYWRIGHT_BASE_URL` pozwala wskazać inną instancję. Raport HTML jest w `tests/playwright-report/`.
 
-W `skrypt-sprawdzajacy/` są też skrypty w Pythonie (sama biblioteka standardowa), które sprawdzają działający serwis i pliki repozytorium. Wszystkie naraz, z raportem HTML:
+W `checks/` są też skrypty w Pythonie (sama biblioteka standardowa), które sprawdzają działający serwis i pliki repozytorium. Wszystkie naraz, z raportem HTML:
 
 ```bash
-python3 skrypt-sprawdzajacy/uruchom_wszystko.py --open
+python3 checks/run_all.py --open
 ```
 
-Na Windowsie zamiast `python3` wpisz `python` (albo `py`). Opis skryptów jest w `skrypt-sprawdzajacy/README.md`.
+Na Windowsie zamiast `python3` wpisz `python` (albo `py`). Opis skryptów jest w `checks/README.md`.
