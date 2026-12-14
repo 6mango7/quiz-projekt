@@ -1,6 +1,4 @@
-/* ============================================================
-   KARTY QUIZÓW I OBRAZKI OPCJI
-   ============================================================ */
+/* Karty quizów i obrazki opcji */
 
 .quiz-grid {
   display: grid;
@@ -19,7 +17,7 @@
   flex: 1;
 }
 
-/* karta: biała z okładką u góry, delikatnym podniesieniem i paskiem na hover */
+/* karta: okładka u góry, pasek na dole przy najechaniu */
 .quiz-card {
   position: relative;
   display: flex;
@@ -43,7 +41,7 @@
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
 }
 
-/* animowany jasnoniebieski pasek na dole karty przy najechaniu lub Tabie */
+/* pasek na dole karty przy najechaniu albo Tabie */
 .quiz-card::after {
   content: '';
   position: absolute;
@@ -195,7 +193,7 @@
   font-size: 11px;
 }
 
-/* ---------- obrazek opcji (emoji, zdjęcie albo litery) ---------- */
+/* obrazek opcji (emoji, zdjęcie albo litery) */
 
 .option-image {
   display: inline-flex;

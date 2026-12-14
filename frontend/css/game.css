@@ -1,6 +1,4 @@
-/* ============================================================
-   GRA: plansza z dwoma kafelkami (jak fiszki) i podsumowanie
-   ============================================================ */
+/* Gra: plansza z dwoma kafelkami i podsumowanie */
 
 .game {
   max-width: 900px;
@@ -28,7 +26,7 @@
   font-size: 14px;
 }
 
-/* pasek postępu z gradientem */
+/* pasek postępu */
 .progress {
   height: 6px;
   overflow: hidden;
@@ -212,7 +210,7 @@
   font-size: 14px;
 }
 
-/* ---------- podsumowanie ---------- */
+/* podsumowanie */
 
 .summary {
   display: grid;
@@ -385,7 +383,7 @@
   font-weight: 600;
 }
 
-/* ---------- drabinka turniejowa w modalu ---------- */
+/* drabinka turniejowa w modalu */
 
 .bracket {
   display: flex;

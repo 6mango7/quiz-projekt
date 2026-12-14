@@ -1,25 +1,11 @@
 #!/usr/bin/env python3
 """
-Kompleksowy skrypt sprawdzający cały serwis Quizownia:
-- połączenie z backendem i bazą MySQL,
-- wszystkie 10 podstron PHP/HTML + stronę 404 + wykrywanie błędów PHP,
-- wszystkie pliki CSS, JS, logo SVG i emoji,
-- bezpieczeństwo (.htaccess, metody HTTP 405, autoryzacja 401/403),
-- publiczne API (kategorie, sortowania, filtry, stronicowanie, quiz, oceny, profil, gra),
-- pełny cykl konta (rejestracja, duplikaty, logowanie, ustawienia, zmiana hasła),
-- pełny CRUD quizu wraz z wgraniem prawdziwego pliku PNG (multipart/form-data),
-  weryfikacją mime_content_type, rozgrywką turniejową, ocenami i walidacją kontaktu,
-- miękkie usuwanie quizu (znika z wyszukiwania, liczników i endpointów, zdjęcie zostaje
-  na dysku, ponowne usunięcie 404, cudzy quiz 403, dwa równoległe usunięcia: 200 i 404),
-- usunięcie konta razem z quizami i zdjęciami z dysku oraz automatyczne
-  posprzątanie po sobie (konta testowe usuwane także po błędzie).
-
-Wymaga wyłącznie standardowej biblioteki Pythona 3 (zero `pip install`).
-Działa na Windowsie, macOS i Linuxie.
+Sprawdza działający serwis przez HTTP: podstrony, pliki CSS/JS, API, konto, quiz ze zdjęciem,
+gra, oceny, miękkie usuwanie quizu i usuwanie konta. Konta testowe usuwa na końcu (też po błędzie).
 
 Uruchomienie:
-    python3 skrypt-sprawdzajacy/sprawdz_serwis.py
-    python skrypt-sprawdzajacy\\sprawdz_serwis.py --url http://localhost:8080
+    python3 checks/check_service.py
+    python checks\\check_service.py --url http://localhost:8080
 """
 
 import argparse
@@ -51,7 +37,7 @@ MINIMAL_PNG = base64.b64decode(
 )
 
 PHP_BLEDY = re.compile(
-    r"(Fatal error:|Parse error:|Uncaught Error|Uncaught Exception|Warning:.*in /|Notice:.*in /)",
+    r"(Fatal error:|Parse error:|Uncaught Error|Uncaught Exception|Warning:.*in /|Notice:.*in /|Deprecated:.*in /)",
     re.IGNORECASE,
 )
 
@@ -68,8 +54,6 @@ class Kolory:
 
 
 class KlientHTTP:
-    """Klient HTTP z obsługą ciasteczek sesji, JSON oraz multipart/form-data."""
-
     def __init__(self, base_url: str, timeout: float = 10.0) -> None:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
@@ -109,7 +93,6 @@ class KlientHTTP:
         return status, self._parsuj_json(raw), czas_ms
 
     def api_multipart(self, endpoint: str, pola: dict, pliki: dict):
-        """Wysyła żądanie multipart/form-data (tak jak FormData ze zdjęciem)."""
         boundary = "----QuizowniaBoundary" + uuid.uuid4().hex
         czesci = []
 
@@ -191,9 +174,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
     print(f"{kolory.pogrubiony}Quizownia – pełne sprawdzenie całego serwisu{kolory.reset}")
     print(f"Adres: {base_url}")
 
-    # ------------------------------------------------------------------
     # 1. Serwer, backend i baza danych
-    # ------------------------------------------------------------------
     tester.sekcja("1. Serwer, backend i baza danych")
 
     def test_polaczenia():
@@ -221,9 +202,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
         )
         return 1
 
-    # ------------------------------------------------------------------
     # 2. Wszystkie podstrony frontendu (HTML + brak błędów PHP + 404)
-    # ------------------------------------------------------------------
     tester.sekcja("2. Podstrony frontendu (PHP / HTML)")
 
     podstrony = [
@@ -239,6 +218,12 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
         ("/authors.php", None),
     ]
 
+    # pliki podpięte na stronach: {adres: strona}, ikony: {(adres sprite'a, nazwa): strona}
+    zasoby_ze_stron = {}
+    ikony_ze_stron = {}
+    wzorzec_zasobu = re.compile(r'<(?:link|script|img)\b[^>]*?\b(?:href|src)=["\'](/[^"\']+)["\']')
+    wzorzec_ikony = re.compile(r'<use\b[^>]*?\bhref=["\'](/[^"\'#]+)#([\w-]+)["\']')
+
     for strona, skrypt in podstrony:
         def _sprawdz_strone(sciezka=strona, plik_js=skrypt):
             status, _, html, _ = klient.get_tekst(sciezka)
@@ -246,11 +231,17 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
             assert_true("Quizownia" in html and 'charset="UTF-8"' in html, f"Niekompletny HTML na {sciezka}")
             if plik_js:
                 assert_true(plik_js in html, f"Brak podpiętego skryptu {plik_js} na {sciezka}")
-            blad_php = PHP_BLEDY.search(html)
+            # PHP wypisuje błędy jako <b>Warning</b>: ..., więc najpierw usuwamy znaczniki
+            blad_php = PHP_BLEDY.search(re.sub(r"<[^>]+>", "", html))
             assert_true(
                 blad_php is None,
                 f"Wykryto błąd PHP w HTML: {blad_php.group(0) if blad_php else ''}",
             )
+            for adres in wzorzec_zasobu.findall(html):
+                if not adres.startswith("/api/"):
+                    zasoby_ze_stron.setdefault(adres, sciezka)
+            for sprite, nazwa in wzorzec_ikony.findall(html):
+                ikony_ze_stron.setdefault((sprite, nazwa), sciezka)
             return f"HTTP 200, {len(html)} B"
 
         tester.sprawdz(f"Strona {strona}", _sprawdz_strone)
@@ -263,9 +254,31 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
 
     tester.sprawdz("Obsługa nieistniejącego adresu (404)", test_404)
 
-    # ------------------------------------------------------------------
+    def test_pliki_podpiete_na_stronach():
+        # bierzemy adresy dokładnie tak, jak są w HTML (z ?v=...), a nie z gotowej listy
+        assert_true(zasoby_ze_stron, "Nie znaleziono żadnych plików CSS/JS/obrazków w HTML podstron")
+        zepsute = []
+        for adres, strona in sorted(zasoby_ze_stron.items()):
+            status, _, raw, _ = klient.zapytanie(adres, "GET")
+            if status != 200 or not raw.strip():
+                zepsute.append(f"{adres} (HTTP {status}, ze strony {strona})")
+
+        brak_ikon = []
+        sprite_cache = {}
+        for (sprite, nazwa), strona in sorted(ikony_ze_stron.items()):
+            if sprite not in sprite_cache:
+                status, _, tresc, _ = klient.get_tekst(sprite)
+                sprite_cache[sprite] = tresc if status == 200 else ""
+            if f'<symbol id="{nazwa}"' not in sprite_cache[sprite]:
+                brak_ikon.append(f"{nazwa} (ze strony {strona})")
+
+        assert_true(not zepsute, "Brakujące pliki: " + "; ".join(zepsute[:6]))
+        assert_true(not brak_ikon, "Brakujące ikony w sprite: " + ", ".join(brak_ikon[:6]))
+        return f"{len(zasoby_ze_stron)} plików i {len(ikony_ze_stron)} ikon ze wszystkich podstron"
+
+    tester.sprawdz("Pliki i ikony podpięte na podstronach", test_pliki_podpiete_na_stronach)
+
     # 3. Wszystkie zasoby statyczne (9 CSS, 12 JS, logo, emoji)
-    # ------------------------------------------------------------------
     tester.sekcja("3. Zasoby statyczne (wszystkie CSS, JS, logo, emoji)")
 
     pliki_css = [
@@ -315,9 +328,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
 
     tester.sprawdz("Logo i zestaw emoji (/img/logo.svg, /img/emoji/)", test_logo_i_emoji)
 
-    # ------------------------------------------------------------------
     # 4. Bezpieczeństwo, .htaccess, metody HTTP i ochrona gościa
-    # ------------------------------------------------------------------
     tester.sekcja("4. Bezpieczeństwo i ochrona backendu")
 
     def test_htaccess():
@@ -358,9 +369,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
 
     tester.sprawdz("Ochrona prywatnych endpointów dla gościa (401)", test_ochrona_goscia)
 
-    # ------------------------------------------------------------------
     # 5. Publiczne API (katalog, filtry, stronicowanie, quiz, oceny, profil, gra)
-    # ------------------------------------------------------------------
     tester.sekcja("5. Publiczne API (katalog, quiz, oceny, profil, gra)")
 
     pierwsza_kategoria_id = 1
@@ -437,9 +446,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
 
     tester.sprawdz("GET /api/game.php (poprawny i niepoprawny rozmiar)", test_gra_walidacja)
 
-    # ------------------------------------------------------------------
     # 6. Pełny cykl konta, sesji i ustawień
-    # ------------------------------------------------------------------
     tester.sekcja("6. Rejestracja, logowanie, sesja i ustawienia")
 
     znacznik = str(int(time.time()))[-6:]
@@ -469,7 +476,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
     stan_przed_usunieciem_konta = {}
 
     def utworz_quiz_ze_zdjeciem(tytul: str):
-        """Tworzy quiz z jednym wgranym PNG, zwraca (id quizu, adres zdjęcia)."""
+        # zwraca (id quizu, adres zdjęcia)
         opcje = [
             {"id": 0, "name": "Pizza ze zdjęciem", "image": "file"},
             {"id": 0, "name": "Sushi testowe", "image": "emoji:1f363"},
@@ -630,9 +637,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
 
             tester.sprawdz("Zmiana hasła (/api/change-password.php)", test_zmiana_hasla)
 
-            # ------------------------------------------------------------------
             # 7. Quizy, wgrywanie PNG, gra, oceny, uprawnienia i kontakt
-            # ------------------------------------------------------------------
             tester.sekcja("7. Quizy, upload zdjęcia PNG, gra, oceny i uprawnienia")
 
             def test_walidacja_edytora_i_falszywe_zdjecie():
@@ -799,9 +804,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
 
             tester.sprawdz("Walidacja formularza kontaktowego (POST /api/contact.php)", test_kontakt_walidacja)
 
-            # ------------------------------------------------------------------
             # 8. Miękkie usuwanie quizu (data_usuniecia, zdjęcia zostają na dysku)
-            # ------------------------------------------------------------------
             tester.sekcja("8. Miękkie usuwanie quizu")
 
             if utworzony_quiz_id is not None:
@@ -1042,9 +1045,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
 
                 tester.sprawdz("Usunięcie drugiego konta testowego", test_usuniecie_drugiego_konta)
 
-            # ------------------------------------------------------------------
             # 9. Usunięcie konta razem z quizami i zdjęciami
-            # ------------------------------------------------------------------
             tester.sekcja("9. Usunięcie konta razem z quizami i zdjęciami")
 
             def test_quiz_przed_usunieciem_konta():
@@ -1138,9 +1139,7 @@ def uruchom_sprawdzenie(base_url: str, kolory: Kolory) -> int:
                 except Exception:
                     pass
 
-    # ------------------------------------------------------------------
     # Podsumowanie
-    # ------------------------------------------------------------------
     razem = tester.zaliczone + len(tester.bledy)
     czas_calosci = time.perf_counter() - start_calosci
 

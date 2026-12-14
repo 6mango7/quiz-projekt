@@ -7,7 +7,7 @@
         <!-- "Ładuję..." albo błąd -->
         <div id="quiz-status"></div>
 
-        <!-- cała treść jest ukryta, dopóki js/quiz.js nie wczyta quizu (jedna kolumna, jak strona zestawu fiszek) -->
+        <!-- treść jest ukryta, dopóki js/quiz.js nie wczyta quizu -->
         <article class="quiz-page" id="quiz-content" hidden>
             <a href="/quizzes.php" class="chip" id="quiz-category"></a>
 
@@ -47,7 +47,6 @@
                 <button class="button primary large" type="button" id="play-button" hidden><?php echo svgIcon('play', 'small'); ?> Graj</button>
             </div>
 
-            <!-- autor quizu -->
             <section class="quiz-author-box">
                 <span class="avatar" id="author-avatar">?</span>
                 <div>
@@ -68,7 +67,6 @@
                 </div>
             </section>
 
-            <!-- oceny i komentarze -->
             <section class="section ratings">
                 <div class="section-top">
                     <h2>Oceny i komentarze</h2>

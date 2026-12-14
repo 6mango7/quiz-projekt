@@ -1,7 +1,4 @@
-/* ============================================================
-   FORMULARZE: pola, etykiety, błędy, wyszukiwarka,
-   zakładki kategorii i sortowanie na liście quizów
-   ============================================================ */
+/* Formularze, komunikaty, wyszukiwarka, zakładki i sortowanie na liście quizów */
 
 .form {
   display: flex;
@@ -189,7 +186,7 @@ textarea.field {
   min-height: 80px;
 }
 
-/* ---------- komunikaty ---------- */
+/* komunikaty */
 
 .error-box {
   padding: 12px 16px;
@@ -241,7 +238,7 @@ textarea.field {
   background: var(--surface-2);
 }
 
-/* ---------- wyszukiwarka w treści strony (z przyciskiem "Szukaj") ---------- */
+/* wyszukiwarka w treści strony (z przyciskiem "Szukaj") */
 
 .search-bar {
   display: flex;
@@ -286,7 +283,7 @@ textarea.field {
   outline: none;
 }
 
-/* ---------- lista quizów: napis "Wyniki dla", zakładki, sortowanie ---------- */
+/* lista quizów: napis "Wyniki dla", zakładki, sortowanie */
 
 .results-for {
   margin: -12px 0 16px;

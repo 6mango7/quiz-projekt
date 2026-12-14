@@ -1,20 +1,11 @@
 #!/usr/bin/env python3
 """
-Test bezpieczeństwa serwisu Quizownia (podstawowe scenariusze OWASP):
-- odporność na SQL Injection (logowanie, wyszukiwanie, sortowanie, ID, profil),
-- odporność na XSS (escapowanie parametrów w HTML),
-- ochrona przed Path Traversal i blokada wrażliwych plików (config, classes, includes),
-- bezpieczeństwo sesji i ciasteczek (HttpOnly, SameSite, ochrona przed Session Fixation,
-  brak enumeracji kont przy błędnym logowaniu),
-- blokada wgrywania złośliwego pliku PHP jako zdjęcia (MIME spoofing).
-
-Skrypt nie modyfikuje danych w bazie.
-Wymaga wyłącznie standardowej biblioteki Pythona 3 (zero `pip install`).
-Działa na Windowsie, macOS i Linuxie.
+Podstawowe testy bezpieczeństwa: SQL Injection, XSS w wyszukiwarce, dostęp do plików,
+ciasteczko sesji, zmiana ID sesji po logowaniu i blokada wgrania pliku PHP jako zdjęcia.
 
 Uruchomienie:
-    python3 skrypt-sprawdzajacy/sprawdz_bezpieczenstwo.py
-    python skrypt-sprawdzajacy\\sprawdz_bezpieczenstwo.py --url http://localhost:8080
+    python3 checks/check_security.py
+    python checks\\check_security.py --url http://localhost:8080
 """
 
 import argparse
@@ -185,9 +176,7 @@ def uruchom_testy_bezpieczenstwa(base_url: str, kolory: Kolory) -> int:
         )
         return 1
 
-    # ------------------------------------------------------------------
     # 1. SQL Injection (SQLi)
-    # ------------------------------------------------------------------
     tester.sekcja("1. Odporność na SQL Injection (SQLi)")
 
     def test_sqli_logowanie():
@@ -225,9 +214,7 @@ def uruchom_testy_bezpieczenstwa(base_url: str, kolory: Kolory) -> int:
 
     tester.sprawdz("SQLi w wyszukiwarce, sortowaniu, ID i profilu", test_sqli_wyszukiwarka_i_parametry)
 
-    # ------------------------------------------------------------------
     # 2. Cross-Site Scripting (XSS)
-    # ------------------------------------------------------------------
     tester.sekcja("2. Odporność na Cross-Site Scripting (XSS)")
 
     def test_xss_wyszukiwarka():
@@ -245,9 +232,7 @@ def uruchom_testy_bezpieczenstwa(base_url: str, kolory: Kolory) -> int:
 
     tester.sprawdz("Odbity XSS w wyszukiwarce (/quizzes.php?search=...)", test_xss_wyszukiwarka)
 
-    # ------------------------------------------------------------------
     # 3. Path Traversal i ochrona wrażliwych katalogów
-    # ------------------------------------------------------------------
     tester.sekcja("3. Path Traversal i ochrona wrażliwych plików")
 
     def test_wrazliwe_sciezki():
@@ -286,9 +271,7 @@ def uruchom_testy_bezpieczenstwa(base_url: str, kolory: Kolory) -> int:
 
     tester.sprawdz("Ochrona przed Path Traversal (../)", test_path_traversal)
 
-    # ------------------------------------------------------------------
     # 4. Bezpieczeństwo sesji, ciasteczek i brak enumeracji kont
-    # ------------------------------------------------------------------
     tester.sekcja("4. Sesja, ciasteczka i ochrona przed enumeracją kont")
 
     def test_brak_enumeracji_kont():
@@ -313,21 +296,18 @@ def uruchom_testy_bezpieczenstwa(base_url: str, kolory: Kolory) -> int:
         assert_true("samesite=lax" in naglowek_cookie or "samesite=strict" in naglowek_cookie,
                     f"Brak flagi SameSite w Set-Cookie: {set_cookies_przed}")
 
-        # 2. Logowanie kontem demo -> ID sesji MUSI się zmienić (session_regenerate_id)
+        # 2. po logowaniu ID sesji musi być inne (session_regenerate_id)
         s_log, _, _, _ = klient_sesji.api("login.php", {"login": "demo", "password": "demo1234"})
         assert_true(s_log == 200, f"Nie udało się zalogować kontem demo (HTTP {s_log})")
         nowe_id = klient_sesji.pobierz_ciasteczko("quizownia")
         assert_true(nowe_id is not None and nowe_id != stare_id, "ID sesji NIE zmieniło się po zalogowaniu (Session Fixation)!")
 
-        # 3. Wylogowanie na czysto
         klient_sesji.api("logout.php", {})
         return "HttpOnly + SameSite=Lax + regeneracja ID po logowaniu OK"
 
     tester.sprawdz("Flagi ciasteczka (HttpOnly, SameSite) i Session Fixation", test_ciasteczka_i_session_fixation)
 
-    # ------------------------------------------------------------------
     # 5. Bezpieczeństwo wgrywania plików (blokada PHP / MIME spoofing)
-    # ------------------------------------------------------------------
     tester.sekcja("5. Ochrona uploadu przed plikami wykonywalnymi (PHP)")
 
     def test_upload_php_zablokowany():
@@ -354,6 +334,9 @@ def uruchom_testy_bezpieczenstwa(base_url: str, kolory: Kolory) -> int:
                 },
                 {"photo0": ("shell.php", "image/jpeg", b"<?php echo 'hacked'; ?>")},
             )
+            if status != 422 and isinstance(dane, dict) and isinstance(dane.get("id"), int):
+                # upload przeszedł (czyli jest dziura) – usuwamy quiz, żeby nie został na koncie demo
+                klient_up.api("delete-quiz.php", {"id": dane["id"]})
             assert_true(status == 422, f"Upload pliku PHP zwrócił HTTP {status} zamiast 422! ({dane})")
             return "plik shell.php udający JPEG odrzucony (HTTP 422)"
         finally:
@@ -361,9 +344,7 @@ def uruchom_testy_bezpieczenstwa(base_url: str, kolory: Kolory) -> int:
 
     tester.sprawdz("Blokada wgrania pliku PHP udającego obrazek (MIME spoofing)", test_upload_php_zablokowany)
 
-    # ------------------------------------------------------------------
     # Podsumowanie
-    # ------------------------------------------------------------------
     razem = tester.zaliczone + len(tester.bledy)
     czas = time.perf_counter() - start_calosci
 

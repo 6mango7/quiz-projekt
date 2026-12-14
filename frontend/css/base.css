@@ -1,8 +1,25 @@
-/* ============================================================
-   PODSTAWA: kolory (zmienne), czcionka, przyciski, elementy wspólne.
-   Kolory trzymamy w zmiennych CSS (--nazwa). Ciemny motyw to ta sama
-   lista zmiennych z innymi wartościami (klasa .dark na <html>).
-   ============================================================ */
+/* Podstawa: kolory, czcionka, przyciski, wspólne elementy.
+   Ciemny motyw to te same zmienne z innymi wartościami (klasa .dark na <html>). */
+
+/* czcionka Figtree leży u nas (fonts/, licencja w fonts/OFL.txt), więc strona działa bez internetu.
+   Jeden plik obejmuje grubości 400–700; latin-ext ma polskie litery (ą, ę, ł...), latin resztę. */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/figtree-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/figtree-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 :root {
   --bg: #f6f7fb;              /* tło strony */
@@ -60,8 +77,7 @@
   box-sizing: border-box;
 }
 
-/* atrybut hidden zawsze chowa element – JavaScript pokazuje i chowa części strony
-   przez element.hidden = true / false (bez tego np. display: flex z innej klasy by wygrał) */
+/* hidden ma zawsze chować element – inaczej np. display: flex z innej klasy by wygrał */
 [hidden] {
   display: none !important;
 }
@@ -88,7 +104,7 @@ body {
   padding: 32px 24px 64px;
 }
 
-/* ---------- nagłówki i tekst ---------- */
+/* nagłówki i tekst */
 
 h1, h2, h3 {
   margin: 0 0 8px;
@@ -181,7 +197,7 @@ kbd {
   color: var(--accent-line);
 }
 
-/* spójne ikony SVG w całej aplikacji */
+/* ikony SVG (rysunki są w img/icons.svg) */
 .icon {
   display: inline-block;
   width: 18px;
@@ -189,6 +205,12 @@ kbd {
   flex-shrink: 0;
   vertical-align: middle;
   pointer-events: none;
+  /* currentColor – ikona ma kolor tekstu, więc działa też w ciemnym motywie */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .icon.small {
@@ -224,7 +246,7 @@ kbd {
   font-weight: 600;
 }
 
-/* ---------- karty ---------- */
+/* karty */
 
 .card {
   background: var(--surface);
@@ -234,7 +256,7 @@ kbd {
   padding: 24px;
 }
 
-/* ---------- przyciski ---------- */
+/* przyciski */
 
 /* zwykły przycisk: wysokość 48px */
 .button {
@@ -405,7 +427,7 @@ kbd {
   background: var(--danger-soft);
 }
 
-/* ---------- pigułki i awatary ---------- */
+/* pigułki i awatary */
 
 /* pigułka, np. kategoria albo "16 opcji" */
 .chip {
@@ -488,7 +510,7 @@ a.chip:hover {
   font-size: 28px;
 }
 
-/* ---------- liczby w kafelkach (profil, podsumowanie gry) ---------- */
+/* liczby w kafelkach (profil, podsumowanie gry) */
 
 .stat-row {
   display: flex;
@@ -517,7 +539,7 @@ a.chip:hover {
   font-weight: 600;
 }
 
-/* ---------- ładowanie ---------- */
+/* ładowanie */
 
 .loading {
   display: flex;
@@ -543,7 +565,7 @@ a.chip:hover {
   }
 }
 
-/* ---------- szkielety ładowania (skeleton loaders) ---------- */
+/* szkielety ładowania */
 
 @keyframes shimmer {
   0% {
@@ -625,7 +647,7 @@ a.chip:hover {
   height: 56px;
 }
 
-/* ---------- okienko na środku ekranu (wybór emoji, "na pewno usunąć?") ---------- */
+/* okienko na środku ekranu (wybór emoji, "na pewno usunąć?") */
 
 @keyframes fade-in {
   from {
@@ -677,7 +699,7 @@ a.chip:hover {
   max-width: 960px;
 }
 
-/* ---------- powiadomienia toast (prawy dolny róg) ---------- */
+/* dymki z powiadomieniem (prawy dolny róg) */
 
 @keyframes toast-in {
   from {
@@ -763,7 +785,7 @@ a.chip:hover {
   margin: 0;
 }
 
-/* ---------- sekcje stron ---------- */
+/* sekcje stron */
 
 .section {
   margin-top: 48px;

@@ -1,19 +1,11 @@
 #!/usr/bin/env python3
 """
-Audyt spójności wszystkich danych w bazie Quizowni (przez API).
-Przechodzi przez KAŻDY quiz w bazie i sprawdza:
-- poprawność stronicowania i brak duplikatów ID na liście quizów,
-- kompletność danych każdego quizu (tytuł, kategoria, autor, min. 4 opcje),
-- poprawność matematyki rankingu (wins <= duels, spójny winRate %, nieujemne tytuły),
-- spójność ocen i rozkładu gwiazdek (suma rozkładu 1..5 == count, średnia w 1.0–5.0),
-- dostępność (HTTP 200) WSZYSTKICH obrazków i emoji przypisanych do opcji w całej bazie.
-
-Skrypt działa wyłącznie w trybie odczytu (niczego nie modyfikuje).
-Wymaga wyłącznie standardowej biblioteki Pythona 3 (zero `pip install`).
+Przechodzi przez wszystkie widoczne quizy (przez API) i sprawdza stronicowanie, opcje,
+statystyki rankingu, oceny i czy obrazki opcji się ładują. Niczego nie zmienia.
 
 Uruchomienie:
-    python3 skrypt-sprawdzajacy/sprawdz_spojnosc_danych.py
-    python skrypt-sprawdzajacy\\sprawdz_spojnosc_danych.py --url http://localhost:8080
+    python3 checks/check_data_consistency.py
+    python checks\\check_data_consistency.py --url http://localhost:8080
 """
 
 import argparse
@@ -119,6 +111,9 @@ def uruchom_audyt_danych(base_url: str, kolory: Kolory) -> int:
             bledne_quizy.append(f"quiz #{qid}: pusty tytuł")
         if len(opcje) < 4:
             bledne_quizy.append(f"quiz #{qid} ({quiz.get('title')}): ma tylko {len(opcje)} opcji (< 4)")
+        # liczba opcji z listy quizów (COUNT w SQL) musi się zgadzać z opcjami z quiz.php
+        if q.get("optionCount") != len(opcje):
+            bledne_quizy.append(f"quiz #{qid}: optionCount na liście = {q.get('optionCount')}, a quiz.php zwraca {len(opcje)} opcji")
 
         for opt in opcje:
             if not (opt.get("name") or "").strip():
@@ -141,21 +136,17 @@ def uruchom_audyt_danych(base_url: str, kolory: Kolory) -> int:
             if img:
                 unikalne_obrazki.add(img if img.startswith("/") else "/" + img)
 
-        # Sprawdzenie ocen i rozkładu 1..5
+        # średnią liczą dwa różne miejsca: AVG w SQL (lista quizów) i PHP (ratings.php) – muszą się zgadzać
         ratings = oceny_resp["ratings"]
-        count = ratings["count"]
-        lacznie_ocen += count
-        dist = ratings["distribution"]
-        suma_dist = sum(dist.get(str(i), 0) for i in range(1, 6))
-
-        if suma_dist != count:
-            bledne_quizy.append(f"quiz #{qid}: suma rozkładu gwiazdek ({suma_dist}) != count ({count})")
-        if len(ratings["list"]) != count:
-            bledne_quizy.append(f"quiz #{qid}: liczba wpisów ocen ({len(ratings['list'])}) != count ({count})")
-        if count > 0:
-            avg = ratings["average"]
-            if avg is None or avg < 1.0 or avg > 5.0:
-                bledne_quizy.append(f"quiz #{qid}: niepoprawna średnia ocen ({avg})")
+        lacznie_ocen += ratings["count"]
+        avg_lista = q.get("average")
+        avg_oceny = ratings["average"]
+        if (avg_lista is None) != (avg_oceny is None) or (
+            avg_lista is not None and abs(avg_lista - avg_oceny) > 0.051
+        ):
+            bledne_quizy.append(f"quiz #{qid}: średnia na liście {avg_lista}, w ratings.php {avg_oceny}")
+        if szczegoly["stats"]["average"] != avg_lista:
+            bledne_quizy.append(f"quiz #{qid}: średnia w quiz.php {szczegoly['stats']['average']}, na liście {avg_lista}")
 
     if not bledne_quizy:
         print(

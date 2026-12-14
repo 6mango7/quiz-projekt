@@ -4,7 +4,7 @@
     $script = 'home.js';
     include 'includes/header.php';
 ?>
-        <!-- ---------- powitanie ---------- -->
+        <!-- powitanie -->
         <section class="hero">
             <p class="eyebrow">QUIZY W FORMIE TURNIEJU</p>
             <h1>To czy to? Wybieraj, aż zostanie jeden.</h1>
@@ -27,7 +27,7 @@
             </div>
         </section>
 
-        <!-- ---------- duże kafle z parami emoji (na telefonie przewijają się w bok) ---------- -->
+        <!-- duże kafle z parami emoji (na telefonie przewijają się w bok) -->
         <section class="carousel" aria-label="Popularne kategorie">
             <a href="/quizzes.php?category=1" class="carousel-tile tile-blue">
                 <span class="carousel-title">Jedzenie</span>
@@ -69,7 +69,7 @@
         <!-- tu js/home.js wstawia szkielety ładowania albo błąd z przyciskiem "Spróbuj ponownie" -->
         <div id="home-status"></div>
 
-        <!-- ---------- popularne i nowe quizy (zaraz pod kaflami, żeby od razu można było grać) ---------- -->
+        <!-- popularne i nowe quizy – zaraz pod kaflami, żeby od razu można było grać -->
         <div id="home-lists" hidden>
             <section class="section">
                 <div class="section-top">
@@ -89,7 +89,7 @@
             </section>
         </div>
 
-        <!-- ---------- kategorie (wstawia js/home.js, sekcja jest ukryta, dopóki ich nie wczyta) ---------- -->
+        <!-- kategorie (wstawia js/home.js, sekcja jest ukryta, dopóki ich nie wczyta) -->
         <section class="section" id="categories-section" hidden>
             <div class="section-top">
                 <h2>Kategorie</h2>
@@ -97,7 +97,7 @@
             <div class="category-chips" id="categories"></div>
         </section>
 
-        <!-- ---------- trzy sekcje "jak to działa": tekst i makieta UI na przemian ---------- -->
+        <!-- sekcje "jak to działa" -->
         <section class="feature">
             <div class="feature-text">
                 <p class="eyebrow">WYBIERZ QUIZ</p>
@@ -182,7 +182,7 @@
             </div>
         </section>
 
-        <!-- ---------- zachęta na dole ---------- -->
+        <!-- zachęta na dole -->
         <section class="cta">
             <div>
                 <h2>Masz pomysł na własny quiz?</h2>

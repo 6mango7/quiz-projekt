@@ -31,8 +31,7 @@ async function sendAccountForm(form, endpoint, errorsId) {
     button.disabled = true;
     showErrors(errors, []);
 
-    // FormData zbiera wszystkie pola formularza (po atrybucie name),
-    // a Object.fromEntries zamienia je na zwykły obiekt, np. { login: "demo", password: "..." }
+    // pola formularza jako obiekt, np. { login: "demo", password: "..." }
     const data = Object.fromEntries(new FormData(form));
     const result = await api(endpoint, data);
 
