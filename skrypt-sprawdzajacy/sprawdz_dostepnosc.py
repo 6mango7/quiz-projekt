@@ -1,15 +1,7 @@
 #!/usr/bin/env python3
 """
-Audyt dostępności (WCAG / a11y) i podstaw SEO wszystkich podstron Quizowni.
-Sprawdza na każdej z 10 podstron:
-- <html lang="pl">, <title>, <meta name="description"> i <meta name="viewport">,
-- obecność struktur semantycznych <header>, <main> (dokładnie jeden), <footer> oraz <h1>,
-- atrybut alt na każdym obrazku <img>,
-- etykiety (<label> albo aria-label) na wszystkich widocznych polach formularzy,
-- dostępną nazwę (tekst lub aria-label) na przyciskach i linkach.
-
-Wymaga wyłącznie standardowej biblioteki Pythona 3 (zero `pip install`).
-Działa na Windowsie, macOS i Linuxie.
+Sprawdza HTML 10 podstron: lang, title, meta, header/main/footer, h1, alt w obrazkach,
+etykiety pól formularzy i nazwy przycisków oraz linków.
 
 Uruchomienie:
     python3 skrypt-sprawdzajacy/sprawdz_dostepnosc.py
@@ -58,8 +50,6 @@ class Kolory:
 
 
 class AnalizatorHTML(html.parser.HTMLParser):
-    """Zbiera informacje o dostępności i SEO ze sparsowanego HTML."""
-
     def __init__(self) -> None:
         super().__init__()
         self.html_lang = ""
@@ -76,7 +66,7 @@ class AnalizatorHTML(html.parser.HTMLParser):
         self.lacznie_obrazkow = 0
 
         self.glebokosc_label = 0
-        self.stos_tagow = []  # lista (tag, czy_hidden) do dokładnego śledzenia ukrytych sekcji
+        self.stos_tagow = []  # (tag, czy_hidden) – żeby wiedzieć, czy jesteśmy w ukrytej sekcji
         self.etykiety_for = set()
         self.pola_formularza = []  # lista (tag, id, aria_label, w_label)
 
@@ -155,7 +145,6 @@ class AnalizatorHTML(html.parser.HTMLParser):
             if not el["aria"] and not el["tekst"].strip():
                 self.puste_przyciski_linki.append(f"<{el['tag']} id='{el['id']}'>")
 
-        # zdejmujemy pasujący tag ze stosu (dla dokładnego śledzenia hidden)
         for i in range(len(self.stos_tagow) - 1, -1, -1):
             if self.stos_tagow[i][0] == tag:
                 self.stos_tagow.pop(i)
@@ -175,7 +164,10 @@ def pobierz_html(url: str, timeout: float = 10.0):
 
 
 def sprawdz_strone(base_url: str, sciezka: str):
-    status, html_kod = pobierz_html(base_url + sciezka)
+    try:
+        status, html_kod = pobierz_html(base_url + sciezka)
+    except urllib.error.HTTPError as err:
+        return [f"HTTP {err.code}"], ""
     if status != 200:
         return [f"HTTP {status}"], ""
 

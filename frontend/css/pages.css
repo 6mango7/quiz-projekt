@@ -1,9 +1,6 @@
-/* ============================================================
-   POZOSTAŁE STRONY: logowanie, profil, ustawienia, kontakt,
-   o autorach, strona 404
-   ============================================================ */
+/* Pozostałe strony: logowanie, profil, ustawienia, kontakt, o autorach, 404 */
 
-/* ---------- logowanie i rejestracja ---------- */
+/* logowanie i rejestracja */
 
 .auth {
   display: grid;
@@ -25,7 +22,7 @@
   border-radius: var(--radius-large);
 }
 
-/* ---------- profil ---------- */
+/* profil */
 
 .profile-head-card {
   padding: 0;
@@ -112,7 +109,7 @@
   padding: 16px 20px;
 }
 
-/* ---------- ustawienia ---------- */
+/* ustawienia */
 
 .settings {
   max-width: 680px;
@@ -213,7 +210,7 @@
   color: var(--danger);
 }
 
-/* ---------- kontakt ---------- */
+/* kontakt */
 
 .contact {
   display: grid;
@@ -263,7 +260,7 @@
   font-weight: 600;
 }
 
-/* ---------- o autorach ---------- */
+/* o autorach */
 
 .about {
   padding: 40px;
@@ -293,7 +290,7 @@
   margin: 0;
 }
 
-/* ---------- strona 404 i podobne komunikaty ---------- */
+/* strona 404 i podobne komunikaty */
 
 .message-page {
   display: flex;

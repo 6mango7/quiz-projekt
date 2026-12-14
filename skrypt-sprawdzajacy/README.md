@@ -1,39 +1,28 @@
-# Skrypty sprawdzające serwis Quizownia
+# Skrypty sprawdzające
 
-Kompletny zestaw skryptów w Pythonie 3 — wszystkie działają na **macOS, Windowsie i Linuxie** na samej standardowej bibliotece Pythona (zero `pip install`):
+Skrypty w Pythonie 3, bez dodatkowych bibliotek. Wszystkie oprócz `sprawdz_pliki.py` potrzebują
+uruchomionego Dockera (`docker compose up -d`) i łączą się z http://localhost:8080 (inny adres: `--url`).
 
-| Skrypt | Co sprawdza | Wymaga Dockera? |
-| --- | --- | --- |
-| **`uruchom_wszystko.py`** | **Odpala wszystkie 6 skryptów po kolei** i generuje ładny raport `raport.html` do otwarcia w przeglądarce. | Tak (lub `--only-offline`) |
-| `sprawdz_pliki.py` | Statyczny audyt repozytorium: konflikty gita, ślady debugowania, klamry CSS, tagi PHP, martwe linki `href`/`src`, ikony `svgIcon()`/`makeIcon()`, spójność `lista.json` z plikami SVG emoji, `.htaccess` oraz migracje w `database/migrations/` (nazwy `NNN-opis.sql`, numery po kolei bez dziur, brak pustych plików, brak zmian po dodaniu według historii gita – bez gita tylko ostrzeżenie). | **Nie** |
-| `sprawdz_serwis.py` | Pełny test działania serwisu: baza MySQL, wszystkie 10 podstron PHP, wszystkie pliki CSS/JS/emoji, `.htaccess`, `401`/`403`/`405`, rejestracja, logowanie, zmiana hasła, CRUD quizu z wgraniem zdjęcia PNG, gra, oceny, miękkie usuwanie quizu (znika z wyszukiwania po tytule przy każdym sortowaniu, z liczników i endpointów, zdjęcie zostaje na dysku, ponowne usunięcie `404`, cudzy quiz `403`, dwa równoległe usunięcia dają `200` i `404`), usunięcie konta razem z quizami i zdjęciami oraz sprzątanie po sobie. | Tak (`localhost:8080`) |
-| `sprawdz_bezpieczenstwo.py` | Audyt bezpieczeństwa (OWASP): SQL Injection, XSS, Path Traversal, blokada wrażliwych katalogów, flagi ciasteczek (`HttpOnly`, `SameSite`), Session Fixation, brak enumeracji kont i blokada uploadu `.php`. | Tak (`localhost:8080`) |
-| `sprawdz_dostepnosc.py` | Audyt dostępności (WCAG) i SEO wszystkich 10 podstron: `lang="pl"`, `<title>`, meta tagi, `<header>/<main>/<footer>`, `<h1>`, atrybuty `alt` na `<img>` i etykiety formularzy. | Tak (`localhost:8080`) |
-| `sprawdz_spojnosc_danych.py` | Przelatuje po **każdym** widocznym quizie (bez miękko usuniętych) i sprawdza opcje, matematykę rankingów (`wins <= duels`, `%`), rozkłady ocen i czy żaden obrazek w bazie nie zwraca `404`. | Tak (`localhost:8080`) |
-| `test_wydajnosci.py` | Test obciążenia równoległymi użytkownikami (`ThreadPoolExecutor`): min / średni / **p95** / max czas odpowiedzi w ms i przepustowość (`req/s`). | Tak (`localhost:8080`) |
+| Skrypt | Co sprawdza |
+| --- | --- |
+| uruchom_wszystko.py | uruchamia wszystkie skrypty po kolei i zapisuje wyniki w raport.html |
+| sprawdz_pliki.py | pliki bez Dockera: konflikty gita, klamry CSS, tagi PHP, ścieżki do plików, ikony, emoji, .htaccess, migracje |
+| sprawdz_serwis.py | podstrony i API: konto, quiz ze zdjęciem, gra, oceny, usuwanie quizu i konta; konta testowe usuwa na końcu |
+| sprawdz_bezpieczenstwo.py | SQL Injection, XSS w wyszukiwarce, dostęp do plików z kodem, ciasteczko sesji, wgranie pliku PHP jako zdjęcia |
+| sprawdz_dostepnosc.py | HTML podstron: lang, title, meta, h1, alt w obrazkach, etykiety pól |
+| sprawdz_spojnosc_danych.py | wszystkie quizy przez API: opcje, statystyki, oceny i czy obrazki się ładują |
+| test_wydajnosci.py | czasy odpowiedzi przy kilkunastu równoległych zapytaniach |
 
-## Najszybsze uruchomienie (wszystko naraz + raport HTML)
+Wszystko naraz:
 
-**macOS / Linux:**
-```bash
-python3 skrypt-sprawdzajacy/uruchom_wszystko.py --open
-```
+    python3 skrypt-sprawdzajacy/uruchom_wszystko.py
 
-**Windows (PowerShell lub CMD):**
-```powershell
-python skrypt-sprawdzajacy\uruchom_wszystko.py --open
-```
-*(albo z `py` zamiast `python`)*
+Na Windowsie `python` zamiast `python3`. `--open` otwiera raport w przeglądarce,
+`--only-offline` uruchamia tylko `sprawdz_pliki.py`.
 
-Flaga `--open` automatycznie otworzy wygenerowany `skrypt-sprawdzajacy/raport.html` w przeglądarce.
+Pojedynczy skrypt, np.:
 
-## Uruchamianie pojedynczych skryptów
+    python3 skrypt-sprawdzajacy/sprawdz_serwis.py
+    python3 skrypt-sprawdzajacy/test_wydajnosci.py --users 15 --requests 50
 
-```bash
-python3 skrypt-sprawdzajacy/sprawdz_pliki.py
-python3 skrypt-sprawdzajacy/sprawdz_serwis.py
-python3 skrypt-sprawdzajacy/sprawdz_bezpieczenstwo.py
-python3 skrypt-sprawdzajacy/sprawdz_dostepnosc.py
-python3 skrypt-sprawdzajacy/sprawdz_spojnosc_danych.py
-python3 skrypt-sprawdzajacy/test_wydajnosci.py --users 15 --requests 50
-```
+Każdy skrypt kończy się kodem 1, jeśli coś nie przeszło.

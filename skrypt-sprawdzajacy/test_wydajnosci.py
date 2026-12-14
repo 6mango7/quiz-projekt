@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
 """
-Test wydajności i obciążenia serwisu Quizownia.
-Symuluje równoległych użytkowników (ThreadPoolExecutor) i mierzy czasy odpowiedzi
-(min, średnia, p95, max), liczbę błędów oraz przepustowość (zapytania/s).
-
-Wymaga wyłącznie standardowej biblioteki Pythona 3 (zero `pip install`).
-Działa na Windowsie, macOS i Linuxie.
+Wysyła równolegle zapytania na kilka adresów i mierzy czasy odpowiedzi (min, średnia, p95, max).
+Nie przechodzi, gdy jest choć jeden błąd albo p95 przekracza limit.
 
 Uruchomienie:
     python3 skrypt-sprawdzajacy/test_wydajnosci.py
@@ -50,7 +46,7 @@ SCIEZKI = [
 
 
 def pojedyncze_zapytanie(url: str, timeout: float):
-    """Wysyła jedno zapytanie GET i zwraca (czy_ok, kod_lub_blad, czas_ms)."""
+    # zwraca (czy_ok, kod_lub_blad, czas_ms)
     start = time.perf_counter()
     req = urllib.request.Request(url, method="GET")
     try:

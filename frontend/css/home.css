@@ -1,9 +1,6 @@
-/* ============================================================
-   STRONA GŁÓWNA: powitanie, kafle, sekcje "jak to działa",
-   kategorie, zachęta na dole
-   ============================================================ */
+/* Strona główna */
 
-/* ---------- powitanie (wyśrodkowane, jedna kolumna) ---------- */
+/* powitanie (wyśrodkowane, jedna kolumna) */
 
 .hero {
   position: relative;
@@ -14,7 +11,7 @@
   text-align: center;
 }
 
-/* delikatna poświata za powitaniem */
+/* poświata za powitaniem */
 .hero::before {
   content: '';
   position: absolute;
@@ -59,7 +56,7 @@
   margin-top: 24px;
 }
 
-/* ---------- duże kafle z parami emoji ---------- */
+/* duże kafle z parami emoji */
 
 /* rząd kafli; gdy się nie mieszczą, przewija się w bok (i "przyskakuje" do kafla) */
 .carousel {
@@ -134,7 +131,7 @@
   color: #586380;
 }
 
-/* kolory kafli i obrazków – subtelne gradienty */
+/* kolory kafli i obrazków */
 .tile-blue {
   background: linear-gradient(135deg, #4255ff 0%, #5b6cff 100%);
   color: #ffffff;
@@ -155,7 +152,7 @@
   color: #282e3e;
 }
 
-/* ciemny motyw: spokojniejsze, zharmonizowane odcienie bez rażącej bieli */
+/* ciemny motyw: ciemniejsze kolory kafli */
 .dark .tile-blue {
   background: linear-gradient(135deg, #3344d6 0%, #4858eb 100%);
   color: #ffffff;
@@ -188,7 +185,7 @@
   color: #ffffff;
 }
 
-/* ---------- sekcje "jak to działa": tekst i obrazek na przemian ---------- */
+/* sekcje "jak to działa": tekst i obrazek na przemian */
 
 .feature {
   display: grid;
@@ -225,7 +222,7 @@
   overflow: hidden;
 }
 
-/* ---------- makiety UI w sekcjach "jak to działa" ---------- */
+/* makiety w sekcjach "jak to działa" */
 
 .mockup-stack {
   position: relative;
@@ -433,7 +430,7 @@
   background: var(--primary);
 }
 
-/* ---------- kategorie ---------- */
+/* kategorie */
 
 .category-chips {
   display: flex;
@@ -453,7 +450,7 @@
   font-weight: 600;
 }
 
-/* ---------- zachęta na dole ---------- */
+/* zachęta na dole */
 
 .cta {
   display: flex;
@@ -480,7 +477,7 @@
   opacity: 0.9;
 }
 
-/* ---------- telefon ---------- */
+/* telefon */
 
 @media (max-width: 900px) {
   .feature {

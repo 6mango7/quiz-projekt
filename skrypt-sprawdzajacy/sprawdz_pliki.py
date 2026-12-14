@@ -1,19 +1,7 @@
 #!/usr/bin/env python3
 """
-Statyczny audyt plików projektu Quizownia (działa BEZ uruchamiania Dockera).
-Sprawdza:
-- brak pozostałości konfliktów gita (<<<<<<< / >>>>>>>),
-- istnienie wszystkich lokalnych ścieżek href/src w plikach PHP/HTML,
-- spójność ikon svgIcon() w PHP oraz makeIcon() w JS,
-- spójność img/emoji/lista.json z plikami .svg na dysku,
-- zbalansowanie klamer {} w plikach CSS oraz tagów <?php ?> w PHP,
-- brak zapomnianych wywołań debugujących (var_dump, print_r, console.log),
-- obecność plików ochronnych .htaccess w backendzie,
-- migracje w database/migrations: nazwy NNN-opis.sql, unikalne numery po kolei
-  bez dziur, brak pustych plików i brak zmian po dodaniu (historia gita).
-
-Wymaga wyłącznie standardowej biblioteki Pythona 3 (zero `pip install`).
-Działa na Windowsie, macOS i Linuxie.
+Sprawdza pliki projektu bez Dockera: konflikty gita, debugowanie, klamry CSS, tagi PHP,
+ścieżki href/src, ikony, emoji, .htaccess w backendzie i migracje.
 
 Uruchomienie:
     python3 skrypt-sprawdzajacy/sprawdz_pliki.py
@@ -74,7 +62,6 @@ class Audytor:
 
 
 def znajdz_root_repo() -> pathlib.Path:
-    """Znajduje główny katalog projektu względem położenia skryptu."""
     return pathlib.Path(__file__).resolve().parent.parent
 
 
@@ -101,9 +88,7 @@ def uruchom_audyt(root: pathlib.Path, kolory: Kolory) -> int:
     print(f"{kolory.pogrubiony}Quizownia – statyczny audyt plików projektu{kolory.reset}")
     print(f"Repozytorium: {root} | Frontend: {front.name}/")
 
-    # ------------------------------------------------------------------
     # 1. Konflikty gita i czystość kodu
-    # ------------------------------------------------------------------
     audyt.sekcja("1. Konflikty gita i ślady debugowania")
 
     rozszerzenia = {".php", ".js", ".css", ".html", ".sql", ".json", ".yml", ".yaml", ".md"}
@@ -136,11 +121,9 @@ def uruchom_audyt(root: pathlib.Path, kolory: Kolory) -> int:
     if not debug_znalezione:
         audyt.ok("Brak zapomnianych var_dump / print_r / console.log")
     else:
-        audyt.uwaga("Znaleziono wywołania debugujące", ", ".join(debug_znalezione))
+        audyt.blad("Znaleziono wywołania debugujące", ", ".join(debug_znalezione))
 
-    # ------------------------------------------------------------------
     # 2. Składnia CSS i tagi PHP
-    # ------------------------------------------------------------------
     audyt.sekcja("2. Składnia CSS i tagi PHP")
 
     pliki_css = sorted((front / "css").glob("*.css"))
@@ -168,19 +151,19 @@ def uruchom_audyt(root: pathlib.Path, kolory: Kolory) -> int:
     else:
         audyt.blad("Niedomknięte tagi PHP", ", ".join(bledy_tagow))
 
-    # ------------------------------------------------------------------
     # 3. Linki lokalne, zasoby i ikony SVG
-    # ------------------------------------------------------------------
     audyt.sekcja("3. Lokalnie podpięte pliki, linki i ikony SVG")
 
     brakujace_sciezki = []
-    wzorzec_linku = re.compile(r'(?:href|src)=["\'](/[^"\'<?]+)["\']')
+    # adres kończy się na ?, # albo cudzysłowie, więc /css/base.css?v=<?php ... ?> też jest sprawdzany
+    wzorzec_linku = re.compile(r'(?:href|src)=\\?["\'](/[^"\'<?#\\\s]+)')
 
     for plik in pliki_php_front:
         tresc = plik.read_text(encoding="utf-8", errors="replace")
         for dopasowanie in wzorzec_linku.finditer(tresc):
-            cel = dopasowanie.group(1).split("?")[0].split("#")[0]
-            if cel == "/" or cel.startswith("/api/"):
+            cel = dopasowanie.group(1)
+            # /api/ obsługuje backend, a adres z $ składa PHP (np. /js/$script)
+            if cel == "/" or cel.startswith("/api/") or "$" in cel:
                 continue
             sciezka_na_dysku = front / cel.lstrip("/")
             if not sciezka_na_dysku.exists():
@@ -191,41 +174,37 @@ def uruchom_audyt(root: pathlib.Path, kolory: Kolory) -> int:
     else:
         audyt.blad("Brakujące pliki podpięte w HTML/PHP", "; ".join(brakujace_sciezki[:8]))
 
-    # Wszystkie ikony są zdefiniowane w jednym pliku img/icons.svg jako <symbol id="nazwa">
+    # ikony są w img/icons.svg jako <symbol id="nazwa">
     sprite_svg = (front / "img" / "icons.svg").read_text(encoding="utf-8", errors="replace")
     definicje_ikon = set(re.findall(r'<symbol id="([a-z0-9-]+)"', sprite_svg))
 
     # Sprawdzenie ikon svgIcon() w PHP
-    definicje_php = definicje_ikon
     brakujace_ikony_php = []
     for plik in pliki_php_front:
         tresc = plik.read_text(encoding="utf-8", errors="replace")
         for m in re.finditer(r"svgIcon\('([a-z0-9-]+)'", tresc):
-            if m.group(1) not in definicje_php:
+            if m.group(1) not in definicje_ikon:
                 brakujace_ikony_php.append(f"{plik.name}: {m.group(1)}")
 
     if not brakujace_ikony_php:
-        audyt.ok("Wszystkie ikony svgIcon() w PHP są zdefiniowane", f"{len(definicje_php)} ikon")
+        audyt.ok("Wszystkie ikony svgIcon() w PHP są zdefiniowane", f"{len(definicje_ikon)} ikon")
     else:
         audyt.blad("Brakujące ikony svgIcon()", ", ".join(brakujace_ikony_php))
 
     # Sprawdzenie ikon makeIcon() w JS
-    definicje_js = definicje_ikon
     brakujace_ikony_js = []
     for plik in sorted((front / "js").glob("*.js")):
         tresc = plik.read_text(encoding="utf-8", errors="replace")
         for m in re.finditer(r"makeIcon\('([a-z0-9-]+)'", tresc):
-            if m.group(1) not in definicje_js:
+            if m.group(1) not in definicje_ikon:
                 brakujace_ikony_js.append(f"{plik.name}: {m.group(1)}")
 
     if not brakujace_ikony_js:
-        audyt.ok("Wszystkie ikony makeIcon() w JS są zdefiniowane", f"{len(definicje_js)} ikon")
+        audyt.ok("Wszystkie ikony makeIcon() w JS są zdefiniowane", f"{len(definicje_ikon)} ikon")
     else:
         audyt.blad("Brakujące ikony makeIcon()", ", ".join(brakujace_ikony_js))
 
-    # ------------------------------------------------------------------
     # 4. Zestaw emoji i pliki ochronne .htaccess
-    # ------------------------------------------------------------------
     audyt.sekcja("4. Zestaw emoji i pliki ochronne .htaccess")
 
     emoji_dir = front / "img" / "emoji"
@@ -245,15 +224,18 @@ def uruchom_audyt(root: pathlib.Path, kolory: Kolory) -> int:
         backend / "classes" / ".htaccess",
         backend / "uploads" / ".htaccess",
     ]
-    brak_htaccess = [str(p.relative_to(root)) for p in wymagane_htaccess if not p.is_file()]
+    brak_htaccess = []
+    for p in wymagane_htaccess:
+        if not p.is_file():
+            brak_htaccess.append(str(p.relative_to(root)) + " (brak pliku)")
+        elif not re.search(r"(?m)^\s*Require all denied", p.read_text(encoding="utf-8", errors="replace")):
+            brak_htaccess.append(str(p.relative_to(root)) + " (brak Require all denied)")
     if not brak_htaccess:
         audyt.ok("Pliki ochronne .htaccess w backendzie obecne", "config, classes, uploads")
     else:
-        audyt.blad("Brak plików .htaccess w backendzie", ", ".join(brak_htaccess))
+        audyt.blad("Pliki .htaccess w backendzie nie blokują dostępu", ", ".join(brak_htaccess))
 
-    # ------------------------------------------------------------------
     # 5. Migracje bazy (database/migrations)
-    # ------------------------------------------------------------------
     audyt.sekcja("5. Migracje bazy (database/migrations)")
 
     folder_migracji = root / "database" / "migrations"
@@ -333,19 +315,25 @@ def uruchom_audyt(root: pathlib.Path, kolory: Kolory) -> int:
                         commity = wynik.stdout.split()
                         if len(commity) > 1:
                             zmienione.append(f"{plik.name} (liczba commitów: {len(commity)})")
+                        elif commity:
+                            # plik jest już w gicie, a ktoś go zmienił i jeszcze nie zacommitował
+                            stan_pliku = subprocess.run(
+                                ["git", "status", "--porcelain", "--", plik.relative_to(root).as_posix()],
+                                cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
+                            )
+                            if stan_pliku.stdout.strip():
+                                zmienione.append(f"{plik.name} (zmiany bez commita)")
             except (OSError, subprocess.SubprocessError):
                 powod_pominiecia = "git nie jest dostępny"
 
             if powod_pominiecia:
                 audyt.uwaga("Nie sprawdzono historii migracji w gicie", powod_pominiecia)
             elif not zmienione:
-                audyt.ok("Migracje nie były zmieniane po dodaniu", "każdy plik w jednym commicie")
+                audyt.ok("Migracje nie były zmieniane po dodaniu", "każdy plik w jednym commicie, bez zmian lokalnych")
             else:
                 audyt.blad("Migracje zmienione po dodaniu (poprawka to nowy plik)", ", ".join(zmienione))
 
-    # ------------------------------------------------------------------
     # Podsumowanie
-    # ------------------------------------------------------------------
     czas = time.perf_counter() - start
     razem = audyt.zaliczone + len(audyt.bledy)
 

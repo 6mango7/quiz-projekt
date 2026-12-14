@@ -1,17 +1,8 @@
-// Komunikacja z backendem PHP.
-// Wszystkie zapytania idą pod adres /api/... (np. /api/quizzes.php),
-// a Apache przekazuje je do backendu (patrz docker/frontend/api.conf).
+// Zapytania do backendu. Adresy /api/... Apache przekazuje do backendu (docker/frontend/api.conf).
 
-// Wysyła zapytanie do backendu i zwraca obiekt:
-// { ok: true/false, status: 200, data: ... }
-// - ok     – czy wszystko się udało
-// - status – kod HTTP, np. 200, 401 (niezalogowany), 404 (nie ma), 422 (błędy formularza)
-// - data   – dane z backendu albo { errors: ["...", "..."] } gdy coś poszło nie tak
-//
-// Jak używać (zawsze z await, bo odpowiedź przychodzi po chwili):
-//   await api('quizzes.php?sort=new')            -> GET (pobieranie danych)
-//   await api('login.php', { login, password })  -> POST z danymi jako JSON
-//   await api('save-quiz.php', formData)         -> POST z formularzem (np. ze zdjęciami)
+// Zwraca { ok, status, data }, przy błędzie data to { errors: [...] }.
+// api('quizzes.php') – GET, api('login.php', { login, password }) – POST z JSON-em,
+// api('save-quiz.php', formData) – POST z formularzem (np. ze zdjęciami).
 async function api(endpoint, body) {
     const options = {};
 

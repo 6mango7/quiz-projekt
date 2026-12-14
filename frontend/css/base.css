@@ -1,8 +1,5 @@
-/* ============================================================
-   PODSTAWA: kolory (zmienne), czcionka, przyciski, elementy wspólne.
-   Kolory trzymamy w zmiennych CSS (--nazwa). Ciemny motyw to ta sama
-   lista zmiennych z innymi wartościami (klasa .dark na <html>).
-   ============================================================ */
+/* Podstawa: kolory, czcionka, przyciski, wspólne elementy.
+   Ciemny motyw to te same zmienne z innymi wartościami (klasa .dark na <html>). */
 
 :root {
   --bg: #f6f7fb;              /* tło strony */
@@ -60,8 +57,7 @@
   box-sizing: border-box;
 }
 
-/* atrybut hidden zawsze chowa element – JavaScript pokazuje i chowa części strony
-   przez element.hidden = true / false (bez tego np. display: flex z innej klasy by wygrał) */
+/* hidden ma zawsze chować element – inaczej np. display: flex z innej klasy by wygrał */
 [hidden] {
   display: none !important;
 }
@@ -88,7 +84,7 @@ body {
   padding: 32px 24px 64px;
 }
 
-/* ---------- nagłówki i tekst ---------- */
+/* nagłówki i tekst */
 
 h1, h2, h3 {
   margin: 0 0 8px;
@@ -181,7 +177,7 @@ kbd {
   color: var(--accent-line);
 }
 
-/* spójne ikony SVG w całej aplikacji (rysunki są w img/icons.svg) */
+/* ikony SVG (rysunki są w img/icons.svg) */
 .icon {
   display: inline-block;
   width: 18px;
@@ -189,8 +185,7 @@ kbd {
   flex-shrink: 0;
   vertical-align: middle;
   pointer-events: none;
-  /* wspólny wygląd wszystkich ikon: sam kontur w kolorze tekstu (currentColor),
-     dzięki temu ikony same zmieniają kolor w ciemnym motywie */
+  /* currentColor – ikona ma kolor tekstu, więc działa też w ciemnym motywie */
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -231,7 +226,7 @@ kbd {
   font-weight: 600;
 }
 
-/* ---------- karty ---------- */
+/* karty */
 
 .card {
   background: var(--surface);
@@ -241,7 +236,7 @@ kbd {
   padding: 24px;
 }
 
-/* ---------- przyciski ---------- */
+/* przyciski */
 
 /* zwykły przycisk: wysokość 48px */
 .button {
@@ -412,7 +407,7 @@ kbd {
   background: var(--danger-soft);
 }
 
-/* ---------- pigułki i awatary ---------- */
+/* pigułki i awatary */
 
 /* pigułka, np. kategoria albo "16 opcji" */
 .chip {
@@ -495,7 +490,7 @@ a.chip:hover {
   font-size: 28px;
 }
 
-/* ---------- liczby w kafelkach (profil, podsumowanie gry) ---------- */
+/* liczby w kafelkach (profil, podsumowanie gry) */
 
 .stat-row {
   display: flex;
@@ -524,7 +519,7 @@ a.chip:hover {
   font-weight: 600;
 }
 
-/* ---------- ładowanie ---------- */
+/* ładowanie */
 
 .loading {
   display: flex;
@@ -550,7 +545,7 @@ a.chip:hover {
   }
 }
 
-/* ---------- szkielety ładowania (skeleton loaders) ---------- */
+/* szkielety ładowania */
 
 @keyframes shimmer {
   0% {
@@ -632,7 +627,7 @@ a.chip:hover {
   height: 56px;
 }
 
-/* ---------- okienko na środku ekranu (wybór emoji, "na pewno usunąć?") ---------- */
+/* okienko na środku ekranu (wybór emoji, "na pewno usunąć?") */
 
 @keyframes fade-in {
   from {
@@ -684,7 +679,7 @@ a.chip:hover {
   max-width: 960px;
 }
 
-/* ---------- powiadomienia toast (prawy dolny róg) ---------- */
+/* dymki z powiadomieniem (prawy dolny róg) */
 
 @keyframes toast-in {
   from {
@@ -770,7 +765,7 @@ a.chip:hover {
   margin: 0;
 }
 
-/* ---------- sekcje stron ---------- */
+/* sekcje stron */
 
 .section {
   margin-top: 48px;

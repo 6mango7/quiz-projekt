@@ -4,9 +4,8 @@
     //   $title – tytuł w karcie przeglądarki, np. 'Quizy'
     //   $page  – nazwa pliku strony, np. 'quizzes.php' (do podświetlenia linku w menu)
 
-    // Wersja plików CSS, JS i ikon (img/icons.svg) – dopisujemy ją do adresów, np. /css/home.css?v=2.
-    // Przeglądarka trzyma pobrane pliki w pamięci (cache) i bez tego mogłaby pokazać stary wygląd.
-    // Po większej zmianie w CSS, JS albo ikonach zwiększ tę liczbę – przeglądarka pobierze pliki od nowa.
+    // Wersja dopisywana do adresów CSS, JS i ikon (?v=18) – bez niej przeglądarka bierze stare pliki z cache.
+    // Po zmianie w CSS, JS albo ikonach zwiększ o 1.
     $version = 18;
 
     // funkcja svgIcon() do wstawiania ikon
@@ -24,7 +23,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
-    <!-- style podzielone na części, base.css musi być pierwszy -->
+    <!-- base.css musi być pierwszy -->
     <link rel="stylesheet" href="/css/base.css?v=<?php echo $version; ?>">
     <link rel="stylesheet" href="/css/header.css?v=<?php echo $version; ?>">
     <link rel="stylesheet" href="/css/cards.css?v=<?php echo $version; ?>">

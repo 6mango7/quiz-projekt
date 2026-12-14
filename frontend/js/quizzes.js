@@ -1,7 +1,5 @@
-// Lista quizów (quizzes.php): kategorie, licznik, karty i przycisk "Pokaż więcej".
-// Filtry są w adresie strony, np. quizzes.php?search=pizza&category=1&sort=new –
-// formularz filtrów to zwykły formularz GET, więc jego wysłanie przeładowuje stronę z nowym adresem.
-// Dane: categories.php i quizzes.php (po 12 quizów naraz).
+// Lista quizów. Filtry są w adresie (quizzes.php?search=pizza&category=1&sort=new),
+// bo formularz filtrów to zwykły GET, który przeładowuje stronę.
 
 // ile quizów pobieramy naraz
 const PAGE_SIZE = 12;
@@ -81,9 +79,7 @@ async function loadCategories() {
     }
 }
 
-// Pobiera kolejną porcję quizów (od miejsca shownCount) i dopisuje karty na koniec listy.
-// Dane z quizzes.php wyglądają tak: { quizzes: [...], total: 25, hasMore: true }
-// (wygląd jednego quizu – patrz makeQuizCard w common.js)
+// Pobiera kolejną porcję quizów i dopisuje karty, quizzes.php zwraca { quizzes, total, hasMore }
 async function loadQuizzes() {
     const status = document.getElementById('list-status');
     const loadMore = document.getElementById('load-more');

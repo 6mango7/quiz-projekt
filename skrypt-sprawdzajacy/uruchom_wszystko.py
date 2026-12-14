@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
 """
-Zbiorczy skrypt uruchamiający wszystkie testy Quizowni po kolei i generujący
-czytelny raport HTML (skrypt-sprawdzajacy/raport.html) gotowy do pokazania
-w przeglądarce.
-
-Wymaga wyłącznie standardowej biblioteki Pythona 3 (zero `pip install`).
-Działa na Windowsie, macOS i Linuxie.
+Uruchamia po kolei wszystkie skrypty i zapisuje wyniki w raport.html.
+Kończy się kodem 1, jeśli którykolwiek skrypt nie przeszedł.
 
 Uruchomienie:
     python3 skrypt-sprawdzajacy/uruchom_wszystko.py

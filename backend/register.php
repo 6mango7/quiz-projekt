@@ -13,7 +13,6 @@ $repeatPassword = $data['repeat_password'] ?? '';
 $users = new User($db);
 $errors = [];
 
-//login
 //bez dozwolonych znakow specjalnych - zostac maja same litery i cyfry
 $loginLettersDigits = str_replace(['_', '.', '-'], '', $login);
 
@@ -27,7 +26,6 @@ if ($login === '') {
     $errors[] = 'Ten login jest już zajęty';
 }
 
-//email
 if ($email === '') {
     $errors[] = 'Podaj e-mail';
 } elseif (!isValidEmail($email)) {
@@ -36,7 +34,6 @@ if ($email === '') {
     $errors[] = 'Konto z tym e-mailem już istnieje';
 }
 
-//haslo
 if (mb_strlen($password) < 8) {
     $errors[] = 'Hasło musi mieć co najmniej 8 znaków';
 } elseif ($password !== $repeatPassword) {

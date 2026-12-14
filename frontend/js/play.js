@@ -1,14 +1,6 @@
-// Gra – turniej "to czy to?" (play.php?id=5&size=16).
-//
-// Jak działa turniej (np. 8 opcji):
-// ćwierćfinał: opcje grają parami 0-1, 2-3, 4-5, 6-7 -> 4 zwycięzców,
-// półfinał: zwycięzcy grają parami -> 2 zwycięzców, finał -> 1 mistrz.
-// Pojedynków jest zawsze o jeden mniej niż opcji (8 opcji -> 7 pojedynków).
-//
-// Dane: game.php?id=5&size=16 zwraca losowe opcje, np.
-// { quiz: { id: 5, title: "..." }, size: 16, options: [{ id: 3, name: "pizza", image: "img/emoji/1f355.svg" }, ...] }
-// Po finale wysyłamy wszystkie pojedynki do finish-quiz.php, a backend odsyła wynik mistrza:
-// { titles: 813, percent: 25, place: 1 }
+// Gra (play.php?id=5&size=16). Opcje grają parami (0-1, 2-3...), zwycięzcy idą do następnej rundy,
+// aż zostanie mistrz – pojedynków jest o jeden mniej niż opcji.
+// Po finale wysyłamy pojedynki do finish-quiz.php, backend odsyła { titles, percent, place }.
 
 const quizId = getParam('id');
 const size = getParam('size') || '16';
@@ -23,7 +15,7 @@ let totalDuels = 0;    // ile pojedynków będzie w całym turnieju
 let startTime = 0;     // kiedy zaczęła się gra (do liczenia czasu)
 let waiting = false;   // true przez chwilę po wyborze (animacja) – wtedy kolejne kliknięcia nic nie robią
 let gameOver = false;  // true po finale
-let historyStack = []; // historia stanów do cofnięcia ostatniego wyboru (Undo)
+let historyStack = []; // historia stanów do cofnięcia ostatniego wyboru
 let lastRoundSize = 0; // poprzedni rozmiar rundy – do pokazania banera nowej rundy
 let championOption = null; // zwycięzca turnieju (do udostępnienia wyniku i drabinki)
 let bannerTimer = null;
@@ -245,10 +237,6 @@ document.addEventListener('keydown', function (event) {
     }
 });
 
-// ============================================================
-//  PODSUMOWANIE
-// ============================================================
-
 // Koniec turnieju: chowa planszę, pokazuje podsumowanie i zapisuje wynik w bazie
 async function finish(champion) {
     gameOver = true;
@@ -333,7 +321,7 @@ document.getElementById('share-result').onclick = async function () {
     }
 };
 
-// Drabinka turniejowa w szerokim oknie (modal) – pokazuje wszystkie rundy i mecze
+// Drabinka turnieju w okienku – wszystkie rundy i pojedynki
 document.getElementById('bracket-button').onclick = function () {
     openBracketModal();
 };
@@ -400,7 +388,7 @@ function openBracketModal() {
     openModal('Drabinka turniejowa', board, 'modal-wide');
 }
 
-// Prosty efekt konfetti w CSS po wyborze zwycięzcy (pomijany przy wyłączonych animacjach)
+// Konfetti po wyborze zwycięzcy (bez niego przy wyłączonych animacjach)
 function launchConfetti() {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return;
