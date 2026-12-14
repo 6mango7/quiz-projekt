@@ -4,8 +4,8 @@ Sprawdza pliki projektu bez Dockera: konflikty gita, debugowanie, klamry CSS, ta
 ścieżki href/src, ikony, emoji, .htaccess w backendzie i migracje.
 
 Uruchomienie:
-    python3 skrypt-sprawdzajacy/sprawdz_pliki.py
-    python skrypt-sprawdzajacy\\sprawdz_pliki.py
+    python3 checks/check_files.py
+    python checks\\check_files.py
 """
 
 import argparse

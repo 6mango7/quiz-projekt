@@ -4,8 +4,8 @@ Wysyła równolegle zapytania na kilka adresów i mierzy czasy odpowiedzi (min, 
 Nie przechodzi, gdy jest choć jeden błąd albo p95 przekracza limit.
 
 Uruchomienie:
-    python3 skrypt-sprawdzajacy/test_wydajnosci.py
-    python skrypt-sprawdzajacy\\test_wydajnosci.py --users 15 --requests 60
+    python3 checks/check_performance.py
+    python checks\\check_performance.py --users 15 --requests 60
 """
 
 import argparse

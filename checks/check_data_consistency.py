@@ -4,8 +4,8 @@ Przechodzi przez wszystkie widoczne quizy (przez API) i sprawdza stronicowanie, 
 statystyki rankingu, oceny i czy obrazki opcji się ładują. Niczego nie zmienia.
 
 Uruchomienie:
-    python3 skrypt-sprawdzajacy/sprawdz_spojnosc_danych.py
-    python skrypt-sprawdzajacy\\sprawdz_spojnosc_danych.py --url http://localhost:8080
+    python3 checks/check_data_consistency.py
+    python checks\\check_data_consistency.py --url http://localhost:8080
 """
 
 import argparse

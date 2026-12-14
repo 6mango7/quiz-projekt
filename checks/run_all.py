@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Uruchamia po kolei wszystkie skrypty i zapisuje wyniki w raport.html.
+Uruchamia po kolei wszystkie skrypty i zapisuje wyniki w report.html.
 Kończy się kodem 1, jeśli którykolwiek skrypt nie przeszedł.
 
 Uruchomienie:
-    python3 skrypt-sprawdzajacy/uruchom_wszystko.py
-    python3 skrypt-sprawdzajacy/uruchom_wszystko.py --open
-    python skrypt-sprawdzajacy\\uruchom_wszystko.py --url http://localhost:8080
+    python3 checks/run_all.py
+    python3 checks/run_all.py --open
+    python checks\\run_all.py --url http://localhost:8080
 """
 
 import argparse
@@ -38,12 +38,12 @@ class Kolory:
 
 
 ZESTAWY = [
-    ("sprawdz_pliki.py", "Audyt statyczny plików", "Konflikty gita, CSS, PHP, linki, ikony SVG, emoji, .htaccess i migracje bazy", False),
-    ("sprawdz_serwis.py", "Funkcjonalność i API", "Wszystkie podstrony, zasoby, sesje, CRUD quizu, upload PNG, gra, oceny, miękkie usuwanie quizu i usuwanie konta", True),
-    ("sprawdz_bezpieczenstwo.py", "Bezpieczeństwo (OWASP)", "SQL Injection, XSS, Path Traversal, ciasteczka sesji i MIME spoofing", True),
-    ("sprawdz_dostepnosc.py", "Dostępność (WCAG) i SEO", "Semantyka HTML, nagłówki, atrybuty alt i etykiety formularzy", True),
-    ("sprawdz_spojnosc_danych.py", "Spójność danych w bazie", "Wszystkie widoczne quizy, opcje, matematyka rankingów, ocen i obrazki", True),
-    ("test_wydajnosci.py", "Wydajność i obciążenie", "Równolegli użytkownicy, czasy odpowiedzi p95 i przepustowość req/s", True),
+    ("check_files.py", "Audyt statyczny plików", "Konflikty gita, CSS, PHP, linki, ikony SVG, emoji, .htaccess i migracje bazy", False),
+    ("check_service.py", "Funkcjonalność i API", "Wszystkie podstrony, zasoby, sesje, CRUD quizu, upload PNG, gra, oceny, miękkie usuwanie quizu i usuwanie konta", True),
+    ("check_security.py", "Bezpieczeństwo (OWASP)", "SQL Injection, XSS, Path Traversal, ciasteczka sesji i MIME spoofing", True),
+    ("check_accessibility.py", "Dostępność (WCAG) i SEO", "Semantyka HTML, nagłówki, atrybuty alt i etykiety formularzy", True),
+    ("check_data_consistency.py", "Spójność danych w bazie", "Wszystkie widoczne quizy, opcje, matematyka rankingów, ocen i obrazki", True),
+    ("check_performance.py", "Wydajność i obciążenie", "Równolegli użytkownicy, czasy odpowiedzi p95 i przepustowość req/s", True),
 ]
 
 
@@ -198,7 +198,7 @@ def main() -> int:
         description="Uruchamia wszystkie skrypty sprawdzające Quizowni i generuje raport HTML."
     )
     parser.add_argument("--url", default="http://localhost:8080", help="Adres serwisu (domyślnie: http://localhost:8080)")
-    parser.add_argument("--output", default="", help="Ścieżka do pliku raportu HTML (domyślnie: skrypt-sprawdzajacy/raport.html)")
+    parser.add_argument("--output", default="", help="Ścieżka do pliku raportu HTML (domyślnie: checks/report.html)")
     parser.add_argument("--open", action="store_true", help="Otwiera raport HTML w domyślnej przeglądarce")
     parser.add_argument("--only-offline", action="store_true", help="Uruchamia tylko testy niewymagające Dockera")
     parser.add_argument("--no-color", action="store_true", help="Wyłącza kolory w terminalu")
@@ -206,7 +206,7 @@ def main() -> int:
 
     kolory = Kolory(wlaczone=(not args.no_color and sys.stdout.isatty()))
     folder = pathlib.Path(__file__).resolve().parent
-    sciezka_raportu = pathlib.Path(args.output) if args.output else (folder / "raport.html")
+    sciezka_raportu = pathlib.Path(args.output) if args.output else (folder / "report.html")
 
     print(f"{kolory.pogrubiony}Quizownia – zbiorcze uruchomienie wszystkich testów{kolory.reset}")
     print(f"Adres: {args.url}\n")

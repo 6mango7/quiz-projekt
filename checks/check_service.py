@@ -4,8 +4,8 @@ Sprawdza działający serwis przez HTTP: podstrony, pliki CSS/JS, API, konto, qu
 gra, oceny, miękkie usuwanie quizu i usuwanie konta. Konta testowe usuwa na końcu (też po błędzie).
 
 Uruchomienie:
-    python3 skrypt-sprawdzajacy/sprawdz_serwis.py
-    python skrypt-sprawdzajacy\\sprawdz_serwis.py --url http://localhost:8080
+    python3 checks/check_service.py
+    python checks\\check_service.py --url http://localhost:8080
 """
 
 import argparse

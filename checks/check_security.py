@@ -4,8 +4,8 @@ Podstawowe testy bezpieczeństwa: SQL Injection, XSS w wyszukiwarce, dostęp do 
 ciasteczko sesji, zmiana ID sesji po logowaniu i blokada wgrania pliku PHP jako zdjęcia.
 
 Uruchomienie:
-    python3 skrypt-sprawdzajacy/sprawdz_bezpieczenstwo.py
-    python skrypt-sprawdzajacy\\sprawdz_bezpieczenstwo.py --url http://localhost:8080
+    python3 checks/check_security.py
+    python checks\\check_security.py --url http://localhost:8080
 """
 
 import argparse

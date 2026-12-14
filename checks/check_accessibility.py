@@ -4,8 +4,8 @@ Sprawdza HTML 10 podstron: lang, title, meta, header/main/footer, h1, alt w obra
 etykiety pól formularzy i nazwy przycisków oraz linków.
 
 Uruchomienie:
-    python3 skrypt-sprawdzajacy/sprawdz_dostepnosc.py
-    python skrypt-sprawdzajacy\\sprawdz_dostepnosc.py --url http://localhost:8080
+    python3 checks/check_accessibility.py
+    python checks\\check_accessibility.py --url http://localhost:8080
 """
 
 import argparse
