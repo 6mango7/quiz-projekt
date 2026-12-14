@@ -181,7 +181,7 @@ kbd {
   color: var(--accent-line);
 }
 
-/* spójne ikony SVG w całej aplikacji */
+/* spójne ikony SVG w całej aplikacji (rysunki są w img/icons.svg) */
 .icon {
   display: inline-block;
   width: 18px;
@@ -189,6 +189,13 @@ kbd {
   flex-shrink: 0;
   vertical-align: middle;
   pointer-events: none;
+  /* wspólny wygląd wszystkich ikon: sam kontur w kolorze tekstu (currentColor),
+     dzięki temu ikony same zmieniają kolor w ciemnym motywie */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .icon.small {

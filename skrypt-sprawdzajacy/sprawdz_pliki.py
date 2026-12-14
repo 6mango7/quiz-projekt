@@ -191,9 +191,12 @@ def uruchom_audyt(root: pathlib.Path, kolory: Kolory) -> int:
     else:
         audyt.blad("Brakujące pliki podpięte w HTML/PHP", "; ".join(brakujace_sciezki[:8]))
 
+    # Wszystkie ikony są zdefiniowane w jednym pliku img/icons.svg jako <symbol id="nazwa">
+    sprite_svg = (front / "img" / "icons.svg").read_text(encoding="utf-8", errors="replace")
+    definicje_ikon = set(re.findall(r'<symbol id="([a-z0-9-]+)"', sprite_svg))
+
     # Sprawdzenie ikon svgIcon() w PHP
-    header_php = (front / "includes" / "header.php").read_text(encoding="utf-8", errors="replace")
-    definicje_php = set(re.findall(r"'([a-z0-9-]+)'\s*=>\s*'<", header_php))
+    definicje_php = definicje_ikon
     brakujace_ikony_php = []
     for plik in pliki_php_front:
         tresc = plik.read_text(encoding="utf-8", errors="replace")
@@ -207,8 +210,7 @@ def uruchom_audyt(root: pathlib.Path, kolory: Kolory) -> int:
         audyt.blad("Brakujące ikony svgIcon()", ", ".join(brakujace_ikony_php))
 
     # Sprawdzenie ikon makeIcon() w JS
-    common_js = (front / "js" / "common.js").read_text(encoding="utf-8", errors="replace")
-    definicje_js = set(re.findall(r"'([a-z0-9-]+)':\s*'<", common_js))
+    definicje_js = definicje_ikon
     brakujace_ikony_js = []
     for plik in sorted((front / "js").glob("*.js")):
         tresc = plik.read_text(encoding="utf-8", errors="replace")

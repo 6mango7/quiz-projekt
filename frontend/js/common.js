@@ -137,24 +137,14 @@ function makeLink(href, text, className) {
 //  IKONY SVG I KOLORY AWATARÓW
 // ============================================================
 
-const SVG_ICONS = {
-    'menu':       '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
-    'x':          '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
-    'moon':       '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
-    'sun':        '<circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/>',
-    'edit':       '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',
-    'link':       '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
-    'check':      '<polyline points="20 6 9 17 4 12"/>',
-    'lock':       '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
-    'arrow-up':   '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
-    'arrow-down': '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>',
-    'eye':        '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
-    'eye-off':    '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>',
-    'grip':       '<circle cx="9" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.2" fill="currentColor" stroke="none"/>',
-    'info':       '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
-};
+// Wszystkie ikony są narysowane w jednym pliku img/icons.svg (każda jako <symbol id="nazwa">).
+// Do adresu dopisujemy tę samą wersję co przy plikach CSS i JS ($version w includes/header.php).
+// Bierzemy ją z adresu tego skryptu (common.js?v=18), żeby nie wpisywać numeru drugi raz.
+const ICONS_URL = '/img/icons.svg?v=' + new URL(document.currentScript.src).searchParams.get('v');
 
-// Tworzy ikonę SVG ze słownika SVG_ICONS
+// Tworzy ikonę SVG z pliku img/icons.svg, np. makeIcon('eye', 'small')
+// daje <svg class="icon small" aria-hidden="true"><use href="/img/icons.svg?v=18#eye"></use></svg>.
+// To samo robi w PHP funkcja svgIcon() z includes/icons.php.
 function makeIcon(name, extraClass) {
     let classes = 'icon';
     if (extraClass) {
@@ -162,9 +152,7 @@ function makeIcon(name, extraClass) {
     }
 
     const box = document.createElement('span');
-    box.innerHTML = '<svg class="' + classes + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-        + (SVG_ICONS[name] || '')
-        + '</svg>';
+    box.innerHTML = '<svg class="' + classes + '" aria-hidden="true"><use href="' + ICONS_URL + '#' + name + '"></use></svg>';
     return box.firstElementChild;
 }
 
