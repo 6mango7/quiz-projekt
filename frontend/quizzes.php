@@ -1,51 +1,75 @@
 <?php
-    $title = 'quizy';
+    $title = 'Quizy';
     $page = 'quizzes.php';
+    $script = 'quizzes.js';
     include 'includes/header.php';
+
+    // filtry z adresu, np. quizzes.php?search=pizza&category=1&sort=new
+    // htmlspecialchars – tekst wpisany przez użytkownika nie może zamienić się w kod HTML
+    $search = htmlspecialchars($_GET['search'] ?? '');
+    $category = (int) ($_GET['category'] ?? 0);
+    $sort = $_GET['sort'] ?? 'popular';
 ?>
         <section>
-            <div class="section-top">
-                <h1>wszystkie quizy</h1>
-                <span class="badge" id="counter" tabindex="-1" role="status"></span>
+            <div class="page-heading">
+                <h1>Quizy</h1>
+                <!-- liczbę quizów wpisuje js/quizzes.js -->
+                <span class="muted" id="counter" role="status"></span>
             </div>
-            <form id="filters" method="get" action="quizzes.php">
-                <label id="search-box">
-                    szukaj quizu
-                    <input class="field" type="text" name="search" id="search" placeholder="np. pizza">
-                </label>
-                <label>
-                    kategoria
-                    <select class="field" name="category" id="category">
-                        <option value="0">wszystkie kategorie</option>
-                    </select>
-                </label>
-                <label>
-                    sortowanie
-                    <select class="field" name="sort" id="sort">
-                        <option value="popular">najpopularniejsze</option>
-                        <option value="new">najnowsze</option>
-                        <option value="best">najlepiej oceniane</option>
-                    </select>
-                </label>
-                <button class="button yellow" type="submit">szukaj</button>
+
+            <?php
+                // napis "Wyniki dla „pizza”", gdy ktoś czegoś szuka
+                if ($search != '') {
+                    echo "<p class='results-for'>Wyniki dla „{$search}”</p>";
+                }
+            ?>
+
+            <!-- formularz filtrów: wysłanie przeładowuje stronę z filtrami w adresie,
+                 a zmiana sortowania od razu wysyła formularz (js/quizzes.js) -->
+            <form id="filters" action="/quizzes.php" method="get">
+                <!-- wybrana kategoria (zakładka) – ukryte pole, żeby wyszukiwanie jej nie gubiło -->
+                <input type="hidden" name="category" value="<?php echo $category; ?>">
+
+                <div class="search-bar list-search" role="search">
+                    <?php echo svgIcon('search', 'search-icon'); ?>
+                    <input type="search" name="search" placeholder="Szukaj quizu, np. pizza" aria-label="Szukaj quizu" value="<?php echo $search; ?>">
+                    <button class="button primary small" type="submit">Szukaj</button>
+                </div>
+
+                <!-- kategorie jako zakładki (zwykłe linki) – kolejne zakładki dopisuje js/quizzes.js -->
+                <nav class="tabs" id="tabs" aria-label="Kategorie">
+                    <a href="/quizzes.php" class="tab" id="tab-all">Wszystkie</a>
+                </nav>
+
+                <div class="list-toolbar">
+                    <label class="field-label inline">
+                        Sortowanie
+                        <select class="field" name="sort" id="sort">
+                            <option value="popular" <?php if ($sort == 'popular') echo 'selected'; ?>>Najpopularniejsze</option>
+                            <option value="new" <?php if ($sort == 'new') echo 'selected'; ?>>Najnowsze</option>
+                            <option value="best" <?php if ($sort == 'best') echo 'selected'; ?>>Najlepiej oceniane</option>
+                        </select>
+                    </label>
+
+                    <div class="toolbar-actions">
+                        <a href="/quizzes.php" class="button ghost small" id="clear-filters" hidden>Wyczyść filtry</a>
+                        <button type="button" class="button secondary small" id="random-quiz"><?php echo svgIcon('shuffle', 'small'); ?> Losowy quiz</button>
+                    </div>
+                </div>
             </form>
-            <p id="categories-error" role="status"></p>
-            <!-- karty quizów wstawia JavaScript -->
-            <ul class="quiz-list" id="quiz-list">
-                <li class="loading">ładuję quizy...</li>
-            </ul>
-            <p class="empty" id="empty">
-                Nic nie znaleziono. Spróbuj innego słowa albo <a href="editor.php">stwórz własny quiz</a>.
-            </p>
-            <p id="quiz-list-error" role="status"></p>
-            <div id="load-more">
-                <button class="button" type="button">pokaż więcej</button>
+
+            <!-- karty quizów wstawia js/quizzes.js -->
+            <ul class="quiz-grid" id="quiz-list"></ul>
+
+            <div class="empty-state" id="empty" hidden>
+                <p>Nic nie znaleziono. Spróbuj innego słowa albo <a href="/editor.php">stwórz własny quiz</a>.</p>
+            </div>
+
+            <!-- "Ładuję..." albo błąd -->
+            <div id="list-status"></div>
+
+            <div class="center" id="load-more" hidden>
+                <button class="button secondary" type="button" id="load-more-button">Pokaż więcej</button>
             </div>
         </section>
 <?php include 'includes/footer.php'; ?>
-    <!-- najpierw wygląd, potem komunikacja z bazą -->
-    <script src="js/common.js"></script>
-    <script src="js/quizzes.js"></script>
-    <script src="js/quizzes-api.js" defer></script>
-</body>
-</html>

@@ -1,114 +1,118 @@
 <?php
-    $title = 'quiz';
+    $title = 'Quiz';
     $page = 'quiz.php';
+    $script = 'quiz.js';
     include 'includes/header.php';
 ?>
-        <p id="quiz-error" role="alert"></p>
-        <div id="quiz-content" hidden>
-        <section>
-            <div id="quiz-columns">
-                <div class="card" id="quiz-board">
-                    <span class="sticker" id="quiz-category">quiz</span>
-                    <h1 id="quiz-title">quiz</h1>
-                    <p id="quiz-description"></p>
-                    <p class="muted" id="quiz-author"></p>
-                    <!-- wybór rozmiaru turnieju, pokazuje go JavaScript -->
-                    <form id="play-panel" action="play.php" method="get">
-                        <input type="hidden" name="id" id="quiz-id">
-                        <span class="bold">ile opcji w turnieju?</span>
-                        <!-- przyciski z liczbą opcji wstawia JavaScript -->
-                        <div id="sizes"></div>
-                        <button class="button yellow" type="submit">graj!</button>
-                    </form>
-                    <p class="empty" id="too-few">Ten quiz ma za mało opcji, żeby zagrać - potrzeba co najmniej 4.</p>
+        <!-- "Ładuję..." albo błąd -->
+        <div id="quiz-status"></div>
+
+        <!-- cała treść jest ukryta, dopóki js/quiz.js nie wczyta quizu (jedna kolumna, jak strona zestawu fiszek) -->
+        <article class="quiz-page" id="quiz-content" hidden>
+            <a href="/quizzes.php" class="chip" id="quiz-category"></a>
+
+            <!-- tytuł, ocena i okrągłe przyciski po prawej -->
+            <div class="quiz-heading">
+                <div>
+                    <h1 id="quiz-title"></h1>
+                    <p class="quiz-rating">
+                        <span class="star-icon">★</span>
+                        <span id="average">–</span><span id="rating-count"></span>
+                        <span class="muted" id="play-count"></span>
+                    </p>
                 </div>
-                <aside class="card" id="quiz-stats">
-                    <h2>w liczbach</h2>
-                    <div id="stats">
-                        <div class="stat">
-                            <span class="stat-label">gier</span>
-                            <span class="stat-value" id="play-count">-</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-label">opcji</span>
-                            <span class="stat-value" id="option-count">-</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-label">ocena</span>
-                            <span class="stat-value" id="average">-</span>
-                        </div>
+
+                <div class="quiz-heading-actions">
+                    <a href="/editor.php" class="icon-button" id="edit-link" aria-label="Edytuj quiz" title="Edytuj quiz" hidden><?php echo svgIcon('edit'); ?></a>
+                    <button class="icon-button" type="button" id="copy-link" aria-label="Kopiuj link" title="Kopiuj link"><?php echo svgIcon('link'); ?></button>
+                </div>
+            </div>
+
+            <p class="quiz-description" id="quiz-description" hidden></p>
+
+            <!-- wybór rozmiaru turnieju – kafelki (4, 8, 16...) wstawia js/quiz.js -->
+            <div id="play-panel" hidden>
+                <p class="size-label">Ile opcji w turnieju?</p>
+                <div class="size-choice" id="sizes" role="radiogroup" aria-label="Rozmiar turnieju"></div>
+            </div>
+
+            <!-- duża karta z dwiema pierwszymi opcjami i granatowym paskiem na dole -->
+            <div class="preview-card">
+                <div class="preview-card-body" id="preview"></div>
+                <p class="preview-card-footer" id="preview-footer"></p>
+            </div>
+
+            <div class="play-row">
+                <p class="muted" id="quiz-champion"></p>
+                <button class="button primary large" type="button" id="play-button" hidden><?php echo svgIcon('play', 'small'); ?> Graj</button>
+            </div>
+
+            <!-- autor quizu -->
+            <section class="quiz-author-box">
+                <span class="avatar" id="author-avatar">?</span>
+                <div>
+                    <a href="/profile.php" class="quiz-author-name" id="author-link"></a>
+                    <p class="muted small-text" id="author-date"></p>
+                </div>
+            </section>
+
+            <!-- ranking: białe wiersze wstawia js/quiz.js -->
+            <section class="section">
+                <div class="section-top">
+                    <h2>Ranking</h2>
+                    <span class="muted small-text">kolejność według wygranych turniejów</span>
+                </div>
+                <ol class="ranking-list" id="ranking-rows"></ol>
+                <div class="center" id="ranking-more" hidden>
+                    <button class="button ghost" type="button" id="ranking-button"></button>
+                </div>
+            </section>
+
+            <!-- oceny i komentarze -->
+            <section class="section ratings">
+                <div class="section-top">
+                    <h2>Oceny i komentarze</h2>
+                </div>
+                <p class="error-text" id="ratings-error" hidden></p>
+
+                <div class="ratings-columns">
+                    <div class="panel ratings-summary">
+                        <div class="big-average" id="big-average">–</div>
+                        <div class="stars-text" id="average-stars" aria-hidden="true"></div>
+                        <p class="muted" id="rating-total"></p>
+                        <!-- paski 5–1 gwiazdek wstawia js/quiz.js -->
+                        <ul class="distribution" id="distribution"></ul>
                     </div>
-                    <p class="muted" id="quiz-champion"></p>
-                </aside>
-            </div>
-        </section>
-        <section class="card" id="ranking-card">
-            <div class="section-top">
-                <h2>ranking</h2>
-                <span class="muted">kto najczęściej wygrywa cały turniej</span>
-            </div>
-            <table id="ranking" aria-label="ranking opcji">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th scope="col" aria-label="obrazek opcji"></th>
-                        <th>opcja</th>
-                        <th class="win-rate">wygrane pojedynki</th>
-                        <th>turnieje</th>
-                    </tr>
-                </thead>
-                <!-- wiersze rankingu wstawia JavaScript -->
-                <tbody id="ranking-rows"></tbody>
-            </table>
-            <div id="full-ranking-box">
-                <button class="button" type="button" id="full-ranking" onclick="drawRanking(true)">pokaż wszystkie</button>
-            </div>
-        </section>
-        <section class="card" id="ratings">
-            <h2>oceny i komentarze</h2>
-            <p id="ratings-error" role="alert"></p>
-            <div id="ratings-columns">
-                <div>
-                    <p id="average-box"><span id="big-average">-</span> / 5</p>
-                    <p class="muted" id="rating-count"></p>
-                    <!-- paski z liczbą ocen 5, 4, 3, 2, 1 wstawia JavaScript -->
-                    <ul id="distribution"></ul>
+
+                    <div class="panel ratings-form-column">
+                        <!-- napis dla autora quizu albo niezalogowanego -->
+                        <p class="info-box" id="rating-info" hidden></p>
+
+                        <!-- formularz oceny – widzi go tylko zalogowany, który nie jest autorem -->
+                        <form class="rating-form" id="rating-form" hidden>
+                            <p class="field-label" id="rating-heading">Oceń ten quiz</p>
+
+                            <!-- pięć gwiazdek do klikania wstawia js/quiz.js -->
+                            <div class="star-picker" id="star-picker" role="radiogroup" aria-label="Ocena w gwiazdkach"></div>
+
+                            <label class="field-label">
+                                Komentarz (opcjonalnie)
+                                <textarea class="field" id="rating-comment" maxlength="1000" rows="3" placeholder="Co myślisz o tym quizie?"></textarea>
+                            </label>
+
+                            <div class="error-box" id="rating-errors" role="alert" hidden></div>
+                            <p class="success-text" id="rating-message" role="status" hidden></p>
+
+                            <div class="form-buttons">
+                                <button class="button primary" type="submit" id="send-rating">Dodaj ocenę</button>
+                                <button class="button danger-ghost" type="button" id="delete-rating" hidden>Usuń ocenę</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
-                <div>
-                    <!-- napis dla autora quizu albo niezalogowanego, pokazuje go JavaScript -->
-                    <p id="rating-info"></p>
-                    <!-- formularz oceny, widoczny tylko dla zalogowanego, pokazuje go JavaScript -->
-                    <form id="rating-form" method="post">
-                        <span class="bold">twoja ocena</span>
-                        <div id="stars">
-                            <label><input type="radio" name="rating" value="1"> 1 ★</label>
-                            <label><input type="radio" name="rating" value="2"> 2 ★</label>
-                            <label><input type="radio" name="rating" value="3"> 3 ★</label>
-                            <label><input type="radio" name="rating" value="4"> 4 ★</label>
-                            <label><input type="radio" name="rating" value="5"> 5 ★</label>
-                        </div>
-                        <label>
-                            komentarz (nieobowiązkowy)
-                            <textarea class="field" id="rating-comment" name="comment" maxlength="1000" placeholder="napisz, co myślisz o tym quizie"></textarea>
-                        </label>
-                        <div id="rating-errors" role="alert"></div>
-                        <div>
-                            <button class="button yellow" type="submit" id="send-rating">dodaj ocenę</button>
-                            <button class="button" type="button" id="delete-rating">usuń komentarz</button>
-                        </div>
-                    </form>
-                    <p id="rating-status" role="status"></p>
-                    <!-- komentarze wstawia JavaScript -->
-                    <ul id="comments">
-                    </ul>
-                </div>
-            </div>
-        </section>
-        </div>
+
+                <!-- komentarze wstawia js/quiz.js -->
+                <ul class="comments" id="comments"></ul>
+            </section>
+        </article>
 <?php include 'includes/footer.php'; ?>
-    <!-- najpierw wygląd, potem komunikacja z bazą -->
-    <script src="js/common.js"></script>
-    <script src="js/quiz.js"></script>
-    <script src="js/quiz-api.js" defer></script>
-</body>
-</html>

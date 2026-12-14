@@ -1,0 +1,274 @@
+/* ============================================================
+   KARTY QUIZÓW I OBRAZKI OPCJI
+   ============================================================ */
+
+.quiz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+/* jeden element siatki: karta, a pod nią ewentualnie przycisk "Edytuj quiz" */
+.quiz-grid-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quiz-grid-item .quiz-card {
+  flex: 1;
+}
+
+/* karta: biała z okładką u góry, delikatnym podniesieniem i paskiem na hover */
+.quiz-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  color: var(--text);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.2s;
+}
+
+.quiz-card:hover {
+  text-decoration: none;
+  transform: translateY(-3px);
+  border-color: var(--accent-line);
+  box-shadow: 0 10px 24px rgba(40, 46, 62, 0.08);
+}
+
+.dark .quiz-card:hover {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+}
+
+/* animowany jasnoniebieski pasek na dole karty przy najechaniu lub Tabie */
+.quiz-card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.quiz-card:hover::after,
+.quiz-card:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* górny pasek okładki z dwoma opcjami */
+.quiz-card-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 18px 16px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, var(--surface-2) 0%, var(--primary-soft) 100%);
+}
+
+.quiz-card-banner .option-image {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.quiz-card-banner .option-image.letters {
+  border: 2px solid var(--border);
+  background: var(--surface);
+}
+
+.quiz-card:hover .quiz-card-banner .option-image:first-child {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+.quiz-card:hover .quiz-card-banner .option-image:last-child {
+  transform: scale(1.08) rotate(4deg);
+}
+
+.quiz-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  padding: 16px;
+}
+
+.quiz-card-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.quiz-card-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* rząd: "16 opcji" • ★ 4,3 • "3 240 gier" */
+.quiz-card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rating {
+  white-space: nowrap;
+}
+
+.star-icon {
+  color: var(--star);
+}
+
+/* dół karty: autor po lewej, "Podgląd" po prawej */
+.quiz-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.quiz-card-author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.quiz-card-author-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quiz-card .button.gray {
+  transition: background 0.15s, color 0.15s;
+}
+
+.quiz-card:hover .button.gray {
+  background: var(--primary-soft);
+  color: var(--primary);
+  transform: none;
+}
+
+.dark .quiz-card:hover .button.gray {
+  color: #ffffff;
+}
+
+/* napis "czy" między dwoma opcjami */
+.versus {
+  padding: 4px 10px;
+  border: 2px solid var(--border);
+  border-radius: 200px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* mały "czy" na karcie quizu */
+.versus.small {
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+}
+
+/* ---------- obrazek opcji (emoji, zdjęcie albo litery) ---------- */
+
+.option-image {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* emoji (pliki .svg) nie potrzebują tła ani przycinania */
+img.option-image[src$='.svg'] {
+  object-fit: contain;
+  background: transparent;
+}
+
+.option-image.small {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+}
+
+.option-image.card-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+}
+
+.option-image.medium {
+  width: 64px;
+  height: 64px;
+}
+
+.option-image.large {
+  width: 120px;
+  height: 120px;
+  border-radius: var(--radius-large);
+}
+
+.option-image.huge {
+  width: min(180px, 34vw);
+  height: min(180px, 34vw);
+  border-radius: var(--radius-large);
+}
+
+.option-image.letters {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.dark .option-image.letters {
+  color: #ffffff;
+}
+
+.option-image.small.letters {
+  font-size: 12px;
+}
+
+.option-image.card-thumb.letters {
+  font-size: 18px;
+}
+
+.option-image.medium.letters {
+  font-size: 20px;
+}
+
+.option-image.large.letters {
+  font-size: 36px;
+}
+
+.option-image.huge.letters {
+  font-size: 48px;
+}

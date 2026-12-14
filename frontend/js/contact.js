@@ -1,34 +1,31 @@
-// Kontakt - WYGLĄD (błędy, komunikat po wysłaniu).
-// Komunikacja z bazą jest w pliku contact-api.js.
+// Formularz kontaktowy (contact.php). Wiadomość zapisuje się w bazie (contact.php w backendzie).
 
-// pokazuje czerwone pole z błędami, wywołuje ją sendMessage()
-// errors to tablica napisów, np. ["Podaj imię.", "Wpisz wiadomość."]
-function showErrors(errors){
-    let box = document.getElementById("errors");
-    box.innerHTML = "";
+// licznik znaków wiadomości, np. "120/3000"
+document.getElementById('message').oninput = function () {
+    document.getElementById('message-length').textContent = document.getElementById('message').value.length;
+};
 
-    if(errors.length == 0){
-        box.style.display = "none";
+// wysłanie wiadomości
+document.getElementById('contact-form').onsubmit = async function (event) {
+    event.preventDefault(); // bez tego przeglądarka przeładowałaby stronę
+
+    const form = event.target;
+    const button = form.querySelector('button[type=submit]');
+    const errors = document.getElementById('errors');
+    button.disabled = true;
+    showErrors(errors, []);
+
+    // pola formularza (po atrybucie name) jako obiekt: { name, email, topic, message }
+    const result = await api('contact.php', Object.fromEntries(new FormData(form)));
+
+    if (result.ok) {
+        // zamiast formularza – podziękowanie z adresem, na który odpiszemy
+        form.hidden = true;
+        document.getElementById('sent-email').textContent = result.data.email;
+        document.getElementById('sent').hidden = false;
         return;
     }
 
-    let list = document.createElement("ul");
-    for(let i = 0; i < errors.length; i++){
-        let item = document.createElement("li");
-        item.textContent = errors[i];
-        list.appendChild(item);
-    }
-    box.appendChild(list);
-    box.style.display = "block";
-}
-
-// zamienia formularz na komunikat "wysłano, odpowiemy na podany e-mail"
-function showSent(email){
-    let form = document.getElementById("contact");
-    form.innerHTML = "<span class='sticker color-4'>wysłano</span>"
-        + "<p>Dziękujemy za wiadomość. Odpowiemy na adres <span class='bold' id='sent-email'></span>.</p>"
-        + "<a class='button' href='index.php'>wróć na start</a>";
-
-    // e-mail wpisany przez użytkownika wstawiamy jako zwykły tekst
-    document.getElementById("sent-email").textContent = email;
-}
+    showErrors(errors, result.data.errors);
+    button.disabled = false;
+};

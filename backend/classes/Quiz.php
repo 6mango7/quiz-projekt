@@ -71,7 +71,7 @@ class Quiz
              FROM quizy q
              JOIN kategorie k ON k.id = q.kategoria_id
              JOIN uzytkownicy u ON u.id = q.autor_id
-             WHERE q.id = ?',
+             WHERE q.id = ? AND q.data_usuniecia IS NULL',
             [$id]
         );
 
@@ -98,7 +98,8 @@ class Quiz
     //warunki WHERE dla filtrow - wspolne dla listy i liczenia
     private function buildWhere(int $categoryId, string $search, int $authorId): array
     {
-        $where = [];
+        //usuniete quizy nigdy nie trafiaja na listy
+        $where = ['q.data_usuniecia IS NULL'];
         $params = [];
 
         if ($categoryId > 0) {
@@ -116,10 +117,7 @@ class Quiz
             $params[] = $authorId;
         }
 
-        $whereSql = '';
-        if (count($where) > 0) {
-            $whereSql = 'WHERE ' . implode(' AND ', $where);
-        }
+        $whereSql = 'WHERE ' . implode(' AND ', $where);
 
         return [$whereSql, $params];
     }
@@ -208,9 +206,17 @@ class Quiz
             [$categoryId, $title, $description, $quizId]
         );
     }
-    //usuwa quiz - opcje i oceny usuwa baza sama (ON DELETE CASCADE)
-    public function delete(int $quizId): void
+    //miekkie usuwanie - quiz zostaje w bazie z data usuniecia i znika ze strony
+    //opcje, oceny i zdjecia zostaja, wiec quiz mozna przywrocic (data_usuniecia = NULL)
+    //usuwa tylko quiz tego autora, ktory nie jest juz usuniety - zwraca czy cos usunieto
+    public function delete(int $quizId, int $authorId): bool
     {
-        $this->db->execute('DELETE FROM quizy WHERE id = ?', [$quizId]);
+        $deleted = $this->db->execute(
+            'UPDATE quizy SET data_usuniecia = NOW()
+             WHERE id = ? AND autor_id = ? AND data_usuniecia IS NULL',
+            [$quizId, $authorId]
+        );
+
+        return $deleted > 0;
     }
 }
