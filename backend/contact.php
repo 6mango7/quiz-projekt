@@ -12,12 +12,14 @@ $message = trim($data['message'] ?? '');
 
 $errors = [];
 
+//imie
 if ($name === '') {
     $errors[] = 'Podaj imię';
 } elseif (mb_strlen($name) > 50) {
     $errors[] = 'Imię może mieć najwyżej 50 znaków';
 }
 
+//email
 if ($email === '') {
     $errors[] = 'Podaj e-mail';
 } elseif (!isValidEmail($email)) {
@@ -29,6 +31,7 @@ if (!in_array($topic, ContactMessage::TOPICS, true)) {
     $errors[] = 'Wybierz temat';
 }
 
+//wiadomosc
 if ($message === '') {
     $errors[] = 'Wpisz wiadomość';
 } elseif (mb_strlen($message) > 3000) {
